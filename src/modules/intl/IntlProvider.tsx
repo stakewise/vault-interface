@@ -13,9 +13,10 @@ type IntlProviderProps = UseLocaleInput & {
 const IntlProvider: React.FC<IntlProviderProps> = (props) => {
   const { children, ...rest } = props
 
-  const { locale, setLocale } = useLocale(rest)
+  const { locale, dictionaryLocale, setLocale } = useLocale(rest)
 
-  const intl = useMemo(() => createIntl({ locale, setLocale }), [ locale, setLocale ])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const intl = useMemo(() => createIntl({ locale, setLocale }), [ locale, dictionaryLocale, setLocale ])
 
   return (
     <IntlContext.Provider value={intl}>

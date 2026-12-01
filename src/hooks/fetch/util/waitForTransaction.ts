@@ -1,17 +1,33 @@
+import { methods } from 'helpers'
 import notifications from 'modules/notifications'
 
 import commonMessages from 'helpers/messages'
 
 
+export type OnSuccessOutput = {
+  isDataDelayed?: boolean
+}
+
 type Input = {
   hash: string
   provider: StakeWise.Provider
-  onSuccess?: () => Promise<any>
+  onSuccess?: (receiptHash: string) => Promise<OnSuccessOutput | void>
+}
+
+type GetSuccessTextInput = {
+  isDataDelayed?: boolean
+}
+
+const getSuccessText = ({ isDataDelayed }: GetSuccessTextInput) => {
+  if (isDataDelayed) {
+    return commonMessages.notification.successDataDelayed
+  }
+
+  return commonMessages.notification.success
 }
 
 const waitForTransaction = async ({ hash, provider, onSuccess }: Input) => {
-  let isSuccess = false
-  const thread = `tx-${Date.now()}`
+  const thread = `tx-${hash}`
 
   notifications.open({
     type: 'success',
@@ -19,34 +35,36 @@ const waitForTransaction = async ({ hash, provider, onSuccess }: Input) => {
     text: commonMessages.notification.sent,
   })
 
-  const receipt = await provider.waitForTransaction(hash)
+  try {
+    const receipt = await methods.waitForReceipt({ hash, provider })
 
-  if (receipt?.status === 1) {
-    isSuccess = true
+    if (receipt?.status !== 1) {
+      const isE2E = methods.checkIsE2E()
 
-    if (typeof onSuccess === 'function') {
-      await onSuccess()
+      if (!isE2E) {
+        throw new Error(`Transaction reverted: ${hash}`)
+      }
     }
+
+    const confirmedHash = receipt?.hash || hash
+
+    const result = typeof onSuccess === 'function'
+      ? await onSuccess(confirmedHash)
+      : undefined
 
     notifications.open({
       type: 'success',
       thread,
-      text: commonMessages.notification.success,
-    })
-  }
-  else {
-    console.error('Failed transaction', undefined, {
-      hash,
+      text: getSuccessText({ isDataDelayed: result?.isDataDelayed }),
     })
 
-    notifications.open({
-      type: 'error',
-      thread,
-      text: commonMessages.notification.failed,
-    })
+    return confirmedHash
   }
+  catch (error) {
+    notifications.closeThread(thread)
 
-  return isSuccess
+    throw error
+  }
 }
 
 

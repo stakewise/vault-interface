@@ -1,5 +1,4 @@
-import cookie from 'helpers/cookie'
-import * as constants from 'helpers/constants'
+import checkIsE2E from './checkIsE2E'
 
 
 const getRpcForE2E = () => {
@@ -7,9 +6,7 @@ const getRpcForE2E = () => {
     return null
   }
 
-  const e2eCookieValue = cookie.get(constants.cookieNames.e2e)
-
-  return e2eCookieValue ? 'http://localhost:8545' : null
+  return checkIsE2E() ? 'http://localhost:8545' : null
 }
 
 

@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Action, openTxCompletedModal } from 'layouts/modals/TxCompletedModal/TxCompletedModal'
-import { useStore, useActions, useBalances, useSubgraphUpdate } from 'hooks'
-import notifications from 'modules/notifications'
-import { commonMessages } from 'helpers'
+import { useStore, useActions, useBalances, useSubgraphUpdate, useTxErrorNotification } from 'hooks'
+import { commonMessages, envFlags } from 'helpers'
 import { useConfig } from 'config'
 
 import vaultHooks from '../index'
@@ -18,13 +17,13 @@ const storeSelector = (store: Store) => ({
   isUnstakeQueueFetching: store.vault.user.unstakeQueue.isFetching,
 })
 
-const isEnvClaimUnstakeQueueDisabled = Boolean(process.env.NEXT_PUBLIC_DISABLE_UNSTAKE_QUEUE)
 
 const useClaimUnstakeQueue = (values: Input) => {
   const { fetchAllUserData } = values
 
   const actions = useActions()
   const subgraphUpdate = useSubgraphUpdate()
+  const notifyError = useTxErrorNotification()
   const { signSDK, chainId, address, isReadOnlyMode, cancelOnChange } = useConfig()
   const { unstakeQueue, vaultAddress, isUnstakeQueueFetching } = useStore(storeSelector)
 
@@ -65,7 +64,7 @@ const useClaimUnstakeQueue = (values: Input) => {
         })
 
         if (hash) {
-          await subgraphUpdate({ hash })
+          const confirmedHash = await subgraphUpdate({ hash })
           await onSuccess()
 
           setSubmitting(false)
@@ -78,19 +77,14 @@ const useClaimUnstakeQueue = (values: Input) => {
             },
           ]
 
-          openTxCompletedModal({ tokens, hash })
+          openTxCompletedModal({ tokens, hash: confirmedHash })
         }
       }
       catch (error: any) {
         setSubmitting(false)
         actions.ui.resetBottomLoader()
         actions.vault.user.unstakeQueue.setFetching(false)
-        console.error('Claim unstake queue error', error as Error)
-
-        notifications.open({
-          type: 'error',
-          text: commonMessages.notification.failed,
-        })
+        notifyError(error)
       }
     }
   }, [
@@ -101,6 +95,7 @@ const useClaimUnstakeQueue = (values: Input) => {
     vaultAddress,
     unstakeQueue,
     cancelOnChange,
+    notifyError,
     subgraphUpdate,
     fetchAllUserData,
     refetchMintTokenBalance,
@@ -112,7 +107,7 @@ const useClaimUnstakeQueue = (values: Input) => {
     !address
     || isReadOnlyMode
     || !unstakeQueue.withdrawable
-    || isEnvClaimUnstakeQueueDisabled
+    || envFlags.isUnstakeQueueDisabled
   )
 
   const isClaimUnstakeQueueLoading = isSubmitting || isUnstakeQueueFetching

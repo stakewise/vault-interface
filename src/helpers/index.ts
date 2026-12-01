@@ -1,6 +1,7 @@
 export { BigDecimal, getGas } from 'sdk'
 export * as polyfills from './polyfills'
 export { default as cookie } from './cookie'
+export { default as envFlags } from './envFlags'
 export { default as initContext } from './initContext'
 export { default as replaceReactComponents } from './replaceReactComponents'
 

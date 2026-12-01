@@ -6,6 +6,7 @@ type SwapInfoTypes = (
   | 'gas'
   | 'rate'
   | 'fee'
+  | 'apy'
   | 'apy-prev'
   | 'apy-next'
   | 'asset-prev'

@@ -2,7 +2,7 @@ import React, { useMemo } from 'react'
 import cx from 'classnames'
 import { useStore } from 'hooks'
 import { useConfig } from 'config'
-import { commonMessages, methods } from 'helpers'
+import { commonMessages, methods, getters } from 'helpers'
 
 import { TextWithTooltip } from 'components'
 
@@ -40,6 +40,7 @@ const Data: React.FC = () => {
   const items = useMemo(() => {
     const mintToken = sdk.config.tokens.mintToken
     const depositToken = sdk.config.tokens.depositToken
+    const isDustStake = getters.isDustStake({ stakedAssets, boostedShares })
 
     const items: DataItem[] = [
       {
@@ -48,7 +49,7 @@ const Data: React.FC = () => {
           ...messages.tooltips.apy,
           values: { depositToken },
         },
-        value: methods.formatApy(userApy),
+        value: methods.formatApy(isDustStake ? 0 : userApy),
         isMagicValue: Boolean(boostedShares),
         dataTestId: 'user-apy',
       },

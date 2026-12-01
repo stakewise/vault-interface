@@ -2,7 +2,7 @@ export default {
   title: {
     en: 'Export rewards',
     ru: 'Экспортировать награды',
-    fr: 'Exporter les récompenses',
+    fr: 'Export des récompenses',
     es: 'Exportar recompensas',
     pt: 'Exportar recompensas',
     de: 'Belohnungen exportieren',

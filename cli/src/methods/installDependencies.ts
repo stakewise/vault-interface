@@ -33,7 +33,7 @@ const installDependencies = async (targetDir: string): Promise<boolean> => {
 
   log(pc.dim('Installing dependencies with pnpm...'))
 
-  await execa('pnpm', [ 'install' ], { cwd: targetDir, stdio: 'inherit' })
+  await execa('pnpm', [ 'install', '--frozen-lockfile' ], { cwd: targetDir, stdio: 'inherit' })
 
   return true
 }

@@ -40,6 +40,7 @@ const ChartWithFilter: React.FC<ChartWithFilterProps> = (props) => {
     form,
     options,
     isFetching,
+    isInitialFetching,
     isExportButtonShown,
     values: { tab, type },
   } = useChart(tabsItems)
@@ -53,7 +54,7 @@ const ChartWithFilter: React.FC<ChartWithFilterProps> = (props) => {
       className={className}
       form={form}
       options={options}
-      isFetching={isFetching}
+      isFetching={isInitialFetching}
       vaultAddress={vaultAddress}
       isExportButtonShown={isExportButtonShown}
       onExportButtonClick={onExportButtonClick}

@@ -21,7 +21,7 @@ export default {
   accessibility,
   exitDuration: {
     en: 'Exit duration',
-    ru: 'Продолжительность выхода',
+    ru: 'Срок выхода',
     fr: 'Durée de sortie',
     es: 'Duración de salida',
     pt: 'Duração de saída',
@@ -43,7 +43,7 @@ export default {
     fr: 'Staké {depositToken}',
     es: 'Depositado {depositToken}',
     pt: 'Staked {depositToken}',
-    de: 'Gestaked {depositToken}',
+    de: 'Gestakt {depositToken}',
     zh: '已质押 {depositToken}',
   },
   minted: {
@@ -62,13 +62,13 @@ export default {
     es: 'Se ha alcanzado la capacidad máxima de boost. Por favor, vuelva más tarde.',
     pt: 'A capacidade de boost foi atingida. Por favor, volte mais tarde.',
     de: 'Die Kapazität des Boosts wurde erreicht. Bitte kommen Sie später wieder.',
-    zh: '已达到提升容量。请稍后再来。',
+    zh: '已达到 Boost 容量上限。请稍后再来。',
   },
   enterAmount: {
     en: 'Enter amount',
     ru: 'Введите сумму',
     fr: 'Entrez le montant',
-    es: 'Ingrese cantidad',
+    es: 'Ingresa el importe',
     pt: 'Insira o valor',
     de: 'Betrag eingeben',
     zh: '输入金额',

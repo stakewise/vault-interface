@@ -33,6 +33,38 @@ test('Max balance', async ({ swap, wallet }) => {
   expect(value).toEqual(shares)
 })
 
+test('Max balance limited by vault minted shares', async ({ swap, wallet, user }) => {
+  test.skip(process.env.NEXT_PUBLIC_BOOST_FROM_WALLET === 'true', 'needs NEXT_PUBLIC_BOOST_FROM_WALLET to be unset')
+
+  const mintedAmount = '10'
+
+  await swap.openPage('skipSSR=true')
+
+  await user.balances.setMintTokenData({ stakedAssets: mintedAmount, mintedShares: mintedAmount })
+
+  await wallet.connectWithBalance({ ETH: '50', osETH: '50' })
+  await swap.tab('boost')
+  await swap.input.fill()
+
+  const value = await swap.input.value()
+
+  expect(value).toEqual(mintedAmount)
+})
+
+test('Boost osETH not minted in vault', async ({ wallet, swap }) => {
+  test.skip(process.env.NEXT_PUBLIC_BOOST_FROM_WALLET !== 'true', 'needs NEXT_PUBLIC_BOOST_FROM_WALLET=true')
+
+  const amount = '10'
+
+  await swap.mocks.boostInfo()
+
+  await swap.openPage('skipSSR=true')
+
+  await wallet.connectWithBalance({ ETH: amount, osETH: amount })
+
+  await swap.actions.boost({ amount: '1' })
+})
+
 test('Boost info', async ({ swap, page, wallet }) => {
   const initialETH = '25'
   const depositETH = '20'

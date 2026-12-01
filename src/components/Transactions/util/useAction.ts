@@ -1,4 +1,5 @@
 import { useCallback } from 'react'
+import { methods } from 'helpers'
 
 import { SetTransaction } from '../types'
 import { TransactionStatus } from './useLogic'
@@ -33,8 +34,7 @@ const useAction = () => {
       setTransaction(step, TransactionStatus.Success)
     }
     catch (error: any) {
-      const isUserRejected = /user rejected action/.test(error?.message || '')
-      const isCancel = isUserRejected || cancelErrors?.includes(error)
+      const isCancel = methods.checkIsRejected(error) || cancelErrors?.includes(error)
 
       setTransaction(step, isCancel ? TransactionStatus.Cancel : TransactionStatus.Fail, true)
 

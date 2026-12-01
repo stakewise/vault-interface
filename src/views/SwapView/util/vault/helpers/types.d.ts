@@ -1,8 +1,7 @@
-export type ActionType = 'stake' | 'unstake' | 'mint' | 'burn' | 'boost' | 'unboost'
+import type { ActionType } from './usePositionPreview'
+
 
 export type Input = {
   field: Forms.Field<bigint>
   type: ActionType
-  depositAmount?: bigint
-  modifier?: (bigint) => bigint
 }

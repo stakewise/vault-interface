@@ -16,7 +16,13 @@ declare global {
 
     type MessageTranslation = {
       [key in LanguagesKeys]?: string
+    } & {
+      id?: string
     }
+
+    type Dictionaries = Partial<Record<LanguagesKeys, Record<string, string>>>
+
+    type DictionaryUrls = Partial<Record<LanguagesKeys, string>>
 
     type Message = MessageTranslation & {
       values?: MessageValues
@@ -25,7 +31,7 @@ declare global {
     type Data = {
       locale: LanguagesKeys
       formatMessage: (message: MessageTranslation, values?: MessageValues) => string
-      setLocale: (locale: LanguagesKeys) => void
+      setLocale: (locale: LanguagesKeys) => Promise<void>
     }
   }
 }

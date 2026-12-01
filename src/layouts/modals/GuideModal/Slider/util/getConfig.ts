@@ -4,7 +4,6 @@ import {
   A11y,
   Keyboard,
   EffectFade,
-  Navigation,
   Pagination,
 } from 'swiper/modules'
 
@@ -16,9 +15,6 @@ const getConfig = (values: Partial<SwiperProps>): SwiperProps => ({
   allowTouchMove: true,
   centeredSlides: true,
   centerInsufficientSlides: true,
-  navigation:{
-    enabled: true,
-  },
   keyboard:{
     enabled: true,
   },
@@ -33,7 +29,6 @@ const getConfig = (values: Partial<SwiperProps>): SwiperProps => ({
     A11y,
     Keyboard,
     EffectFade,
-    Navigation,
     Pagination,
   ],
   ...values,

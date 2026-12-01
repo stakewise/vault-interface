@@ -4,10 +4,9 @@ import intl from 'modules/intl'
 import modal from 'modules/modal'
 import { useConfig } from 'config'
 import { formatEther } from 'ethers'
-import notifications from 'modules/notifications'
 import { createContracts } from 'helpers/contracts'
 import { commonMessages, requests, methods } from 'helpers'
-import { useStore, useActions, useClaimsTotal, useSubgraphUpdate } from 'hooks'
+import { useStore, useActions, useClaimsTotal, useSubgraphUpdate, useTxErrorNotification } from 'hooks'
 
 import { Button, FiatAmount, Modal, Text, TokenAmount } from 'components'
 
@@ -25,6 +24,7 @@ export const [ DistributorClaimsModal, openDistributorClaimsModal ] = (
     const actions = useActions()
     const claimsTotal = useClaimsTotal()
     const subgraphUpdate = useSubgraphUpdate()
+    const notifyError = useTxErrorNotification()
     const { formatMessage } = intl.useIntl()
     const { sdk, signSDK, address, isReadOnlyMode } = useConfig()
     const { distributorClaims } = useStore(storeSelector)
@@ -96,18 +96,13 @@ export const [ DistributorClaimsModal, openDistributorClaimsModal ] = (
           closeModal()
         }
         catch (error) {
-          console.error('Claim rewards error', error as Error)
-
           setSubmitting(false)
           actions.ui.resetBottomLoader()
 
-          notifications.open({
-            type: 'error',
-            text: commonMessages.notification.failed,
-          })
+          notifyError(error)
         }
       }
-    }, [ signSDK, address, distributorClaims, actions, closeModal, refetchClaims, subgraphUpdate ])
+    }, [ signSDK, address, distributorClaims, actions, closeModal, refetchClaims, subgraphUpdate, notifyError ])
 
     return (
       <Modal

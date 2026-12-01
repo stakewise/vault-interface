@@ -1,12 +1,12 @@
 import { useCallback, useState, useMemo } from 'react'
 import { getters, commonMessages } from 'helpers'
-import notifications from 'modules/notifications'
 import { useConfig } from 'config'
 import {
   useStore,
   useActions,
   useBalances,
   useSubgraphUpdate,
+  useTxErrorNotification,
 } from 'hooks'
 
 import { Action, openTxCompletedModal } from 'layouts/modals/TxCompletedModal/TxCompletedModal'
@@ -32,6 +32,7 @@ const useMintSubmit = (values: Input) => {
   const { signSDK, address, chainId, cancelOnChange } = useConfig()
 
   const subgraphUpdate = useSubgraphUpdate()
+  const notifyError = useTxErrorNotification()
   const { refetchDepositTokenBalance, refetchMintTokenBalance } = useBalances()
 
   const submit = useCallback(async () => {
@@ -68,7 +69,7 @@ const useMintSubmit = (values: Input) => {
       })
 
       if (hash) {
-        await subgraphUpdate({ hash })
+        const confirmedHash = await subgraphUpdate({ hash })
         await onSuccess()
 
         const tokens = [
@@ -80,18 +81,13 @@ const useMintSubmit = (values: Input) => {
         ]
 
         field.reset()
-        openTxCompletedModal({ tokens, hash })
+        openTxCompletedModal({ tokens, hash: confirmedHash })
       }
     }
     catch (error) {
       actions.ui.resetBottomLoader()
 
-      console.error('Mint send transaction error', error as Error)
-
-      notifications.open({
-        type: 'error',
-        text: commonMessages.notification.failed,
-      })
+      notifyError(error)
 
       return Promise.reject(error)
     }
@@ -105,6 +101,7 @@ const useMintSubmit = (values: Input) => {
     address,
     actions,
     vaultAddress,
+    notifyError,
     subgraphUpdate,
     cancelOnChange,
     fetchAllUserData,

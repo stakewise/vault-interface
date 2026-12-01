@@ -3,7 +3,7 @@ export default {
     en: 'You receive',
     ru: 'Вы получаете',
     fr: 'Vous recevez',
-    es: 'Usted recibe',
+    es: 'Recibes',
     pt: 'Você recebe',
     de: 'Sie erhalten',
     zh: '您收到',

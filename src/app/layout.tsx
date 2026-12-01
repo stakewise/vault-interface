@@ -1,6 +1,7 @@
 import React from 'react'
 import cx from 'classnames'
 import { Viewport } from 'next'
+import Script from 'next/script'
 import { Inter } from 'next/font/google'
 import { commonMessages } from 'helpers'
 import { getLocale } from 'modules/intl/_SSR'
@@ -19,6 +20,8 @@ import 'styles/tailwind/config.css'
 const envTitle = process.env.NEXT_PUBLIC_TITLE || ''
 const domain = process.env.NEXT_PUBLIC_OWNER_DOMAIN || ''
 const ownerTwitter = process.env.NEXT_PUBLIC_OWNER_X_ACCOUNT || ''
+
+const dictionaryUrls = DICTIONARY_URLS
 
 export const generateMetadata: GenerateMetadata = async () => {
   const locale = await getLocale()
@@ -137,6 +140,8 @@ const RootLayout = async (props: RootLayoutProps) => {
     fetchStoreWithVaultData(),
   ])
 
+  const dictionaryUrl = dictionaryUrls[locale]
+
   return (
     <html lang={locale}>
       <body
@@ -166,6 +171,11 @@ const RootLayout = async (props: RootLayoutProps) => {
             `,
           }}
         />
+        {
+          Boolean(dictionaryUrl) && (
+            <Script src={dictionaryUrl} strategy="beforeInteractive" />
+          )
+        }
         {/* special div for 404 page */}
         <div id="global-wrapper">
           <GlobalLayout
@@ -174,6 +184,7 @@ const RootLayout = async (props: RootLayoutProps) => {
             serverDevice={device}
             serverTheme={serverTheme}
             serializedStore={serializedStore}
+            dictionaryUrls={dictionaryUrls}
           >
             {children}
           </GlobalLayout>

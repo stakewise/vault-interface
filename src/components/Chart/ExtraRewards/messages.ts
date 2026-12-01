@@ -30,7 +30,7 @@ export default {
     en: 'Your rewards',
     ru: 'Ваши награды',
     fr: 'Vos récompenses',
-    es: 'Sus recompensas',
+    es: 'Tus recompensas',
     pt: 'Suas recompensas',
     de: 'Ihre Belohnungen',
     zh: '您的奖励',

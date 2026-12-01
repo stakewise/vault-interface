@@ -1,11 +1,15 @@
 import React from 'react'
+import intl from 'modules/intl'
 import type { Placement } from '@floating-ui/react'
 
+import Icon from '../Icon/Icon'
 import Text from '../Text/Text'
 
 import { useTooltip } from './util'
 import TooltipContent from './TooltipContent/TooltipContent'
 import TooltipTrigger from './TooltipTrigger/TooltipTrigger'
+
+import messages from './messages'
 
 
 export type TooltipData = ReturnType<typeof useTooltip>
@@ -19,6 +23,7 @@ export type TooltipProps = {
   placement?: Placement
   className?: string
   inModal?: boolean
+  ariaLabel?: Intl.Message | string
 }
 
 const Tooltip: React.FC<TooltipProps> = props => {
@@ -30,18 +35,28 @@ const Tooltip: React.FC<TooltipProps> = props => {
     placement,
     inModal,
     content,
+    ariaLabel,
   } = props
 
   const tooltip = useTooltip({ placement })
+  const translations = intl.useIntl()
 
   if (!content) {
     return children
   }
 
+  const isIconOnly = React.isValidElement(children) && children.type === Icon
+  const labelMessage = ariaLabel || (isIconOnly ? messages.moreInfo : undefined)
+
+  const label = typeof labelMessage === 'object'
+    ? translations.formatMessage(labelMessage)
+    : labelMessage
+
   return (
     <>
       <TooltipTrigger
         data={tooltip}
+        ariaLabel={label}
         wrapperClassName={wrapperClassName}
       >
         {children}

@@ -20,6 +20,7 @@ const SubmitButton: React.FC<UnstakeButtonProps> = (props) => {
       className={className}
       field={unstake.field}
       title={commonMessages.buttonTitle.unstake}
+      tooltip={unstake.unstakeDisabledTooltip}
       disabled={unstake.isUnstakeDisabled}
       loading={unstake.isUnstakeLoading}
       onClick={unstake.submit}

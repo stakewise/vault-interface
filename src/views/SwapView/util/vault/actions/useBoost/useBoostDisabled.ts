@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useStore } from 'hooks'
 import forms from 'modules/forms'
 import { useConfig } from 'config'
-import { commonMessages } from 'helpers'
+import { commonMessages, envFlags } from 'helpers'
 
 import useBoostSupplyCapsCheck from './useBoostSupplyCapsCheck'
 
@@ -15,7 +15,6 @@ type Input = {
   checkSupplyCap: ReturnType<typeof useBoostSupplyCapsCheck>['checkSupplyCap']
 }
 
-const isEnvBoostDisabled = Boolean(process.env.NEXT_PUBLIC_DISABLE_BOOST)
 
 const storeSelector = (store: Store) => ({
   vaultApy: store.vault.base.data.apy,
@@ -39,6 +38,8 @@ const useBoostDisabled = (values: Input) => {
   const { value, error } = forms.useFieldValue(field)
   const { sdk, address, isReadOnlyMode } = useConfig()
 
+  const hasBoostBalance = envFlags.isBoostFromWalletEnabled || Boolean(mintedShares)
+
   const isBoostQueued = exitingPercent > 0
   const isBoostProfitable = maxBoostApy > vaultApy
   const isValidSupplyCap = error ? true : checkSupplyCap(value || 0n)
@@ -46,19 +47,19 @@ const useBoostDisabled = (values: Input) => {
   const isBoostDisabled = (
     !address
     || isBoostQueued
-    || !mintedShares
+    || !hasBoostBalance
     || !maxBoostShares
     || Boolean(error)
     || isReadOnlyMode
     || !isCollateralized
     || !isValidSupplyCap
     || !isBoostProfitable
-    || isEnvBoostDisabled
+    || envFlags.isBoostDisabled
   )
 
   let boostDisabledTooltip: Intl.Message | undefined = undefined
 
-  if (!mintedShares) {
+  if (!hasBoostBalance) {
     boostDisabledTooltip = {
       ...messages.boostTooltips.needMintToken,
       values: { mintToken: sdk.config.tokens.mintToken },
@@ -66,8 +67,12 @@ const useBoostDisabled = (values: Input) => {
   }
 
   if (!maxBoostShares) {
+    const tooltip = envFlags.isBoostFromWalletEnabled
+      ? messages.boostTooltips.needMintToken
+      : messages.boostTooltips.needMintMore
+
     boostDisabledTooltip = {
-      ...messages.boostTooltips.needMintMore,
+      ...tooltip,
       values: { mintToken: sdk.config.tokens.mintToken },
     }
   }

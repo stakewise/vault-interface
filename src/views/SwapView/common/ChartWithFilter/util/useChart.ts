@@ -14,7 +14,7 @@ const useChart = (tabsItems: TabsItems) => {
   const options = useOptions(tabsItems)
   const { form, values } = useForm(options)
 
-  const { data, isFetching } = useFetch({
+  const { data, isFetching, isInitialFetching } = useFetch({
     days: Number(values.days),
     type: values.type as Type,
     tab: values.tab as Tab,
@@ -36,6 +36,7 @@ const useChart = (tabsItems: TabsItems) => {
     values,
     options,
     isFetching,
+    isInitialFetching,
     isExportButtonShown,
   }), [
     data,
@@ -43,6 +44,7 @@ const useChart = (tabsItems: TabsItems) => {
     values,
     options,
     isFetching,
+    isInitialFetching,
     isExportButtonShown,
   ])
 }

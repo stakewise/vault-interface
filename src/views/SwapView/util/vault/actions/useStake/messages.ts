@@ -5,7 +5,7 @@ export default {
     fr: 'Le montant de {token} dépasse la capacité du Vault',
     es: 'La cantidad de {token} excede la capacidad del Vault',
     pt: 'A quantidade de {token} excede a capacidade do Vault',
-    de: 'Die Menge an {token} überschreitet die Kapazität des Vaults',
+    de: '{token}-Betrag übersteigt Vault-Kapazität',
     zh: '{token} 数量超出Vault容量',
   },
   feeError: {

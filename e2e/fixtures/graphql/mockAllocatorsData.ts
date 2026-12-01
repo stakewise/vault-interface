@@ -1,6 +1,6 @@
 import { parseEther } from 'ethers'
 
-import { mockCustomDataOnce } from './helpers'
+import { mockCustomData } from './helpers'
 
 
 type Wrapper = E2E.FixtureMethod<MockAllocatorsData, 'page'>
@@ -11,7 +11,7 @@ export const createMockAllocatorsData: Wrapper = ({ page }) => (
   async (amount: string) => {
     const assets = Number(amount) ? parseEther(amount).toString() : ''
 
-    await mockCustomDataOnce<any>({
+    await mockCustomData<any>({
       page,
       name: 'Allocators',
       data: {

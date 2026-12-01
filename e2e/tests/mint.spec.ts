@@ -13,8 +13,9 @@ test('Connect button', async ({ swap }) => {
   await swap.helpers.checkConnectButton()
 })
 
-test('Mint info', async ({ wallet, swap, user, helpers }) => {
+test('Mint info', async ({ wallet, swap, user, vault, helpers }) => {
   const userAPY = 3
+  const nextAPY = 2.5
 
   await user.balances.setUserApy(userAPY)
   await swap.openPage()
@@ -23,6 +24,11 @@ test('Mint info', async ({ wallet, swap, user, helpers }) => {
   await swap.actions.stake('10')
 
   await swap.tab('mint')
+
+  await vault.setPosition({
+    current: { apy: userAPY, assets: '10' },
+    next: { apy: nextAPY, assets: '10' },
+  })
 
   await swap.input.fill()
 
@@ -52,7 +58,7 @@ test('Mint info', async ({ wallet, swap, user, helpers }) => {
   expect(mintTokenRate).toBeGreaterThan(0)
 
   expect(parseFloat(apyPrev)).toEqual(userAPY)
-  expect(parseFloat(apyNext)).toBeLessThan(userAPY)
+  expect(parseFloat(apyNext)).toEqual(nextAPY)
 
   expect(parseFloat(fee)).toEqual(5)
 

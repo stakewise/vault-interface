@@ -4,10 +4,12 @@ import type { StakeWiseSDK } from 'sdk'
 
 declare global {
   const IS_PROD: boolean
+  const IS_E2E_ALLOWED: boolean
   const IS_BEFORE_PROD: boolean
   const IS_LIGHTWEIGHT_MODE: boolean
 
   const UNIQUE_FILE_ID: string
+  const DICTIONARY_URLS: Intl.DictionaryUrls
 
   type SDK = StakeWiseSDK
   type Library = StakeWise.Provider

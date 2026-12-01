@@ -15,6 +15,7 @@ import {
   useFiatRates,
   useQueryParams,
   useMintTokenData,
+  useSubgraphStatus,
 } from './util'
 
 import s from './AppLayout.module.scss'
@@ -33,6 +34,7 @@ const AppLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   useFiatRates()
   useQueryParams()
   useMintTokenData()
+  useSubgraphStatus()
   useViewportHeight()
   useImagesPrefetch(imagesUrls)
 

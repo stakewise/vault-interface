@@ -16,6 +16,7 @@ import {
   createSetStakeBalance,
   createSetMintTokenData,
   createSetMaxWithdrawAssets,
+  createSetMaxUnstakeWithBurn,
 } from './balances'
 
 import type {
@@ -24,6 +25,7 @@ import type {
   SetStakeBalance,
   SetMintTokenData,
   SetMaxWithdrawAssets,
+  SetMaxUnstakeWithBurn,
 } from './balances'
 
 
@@ -39,6 +41,7 @@ export type UserFixture = {
     setStakeBalance: SetStakeBalance
     setMintTokenData: SetMintTokenData
     setMaxWithdrawAssets: SetMaxWithdrawAssets
+    setMaxUnstakeWithBurn: SetMaxUnstakeWithBurn
   },
 }
 
@@ -55,6 +58,7 @@ const user: E2E.Fixture<UserFixture> = async ({ page, helpers }, use) => {
       setStakeBalance: createSetStakeBalance({ page }),
       setMintTokenData: createSetMintTokenData({ page }),
       setMaxWithdrawAssets: createSetMaxWithdrawAssets({ page }),
+      setMaxUnstakeWithBurn: createSetMaxUnstakeWithBurn({ page }),
     },
   })
 }

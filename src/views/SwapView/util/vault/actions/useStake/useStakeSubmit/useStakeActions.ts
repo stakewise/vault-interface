@@ -2,7 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useStore, useBalances, useSubgraphUpdate } from 'hooks'
 import { StakeStep } from 'helpers/enums'
 import { useConfig } from 'config'
-import { getters } from 'helpers'
+import { getters, methods } from 'helpers'
 
 import Transactions from 'components/Transactions/Transactions'
 import type { SetTransaction } from 'components/Transactions/types'
@@ -44,7 +44,7 @@ const useStakeActions = (values: Input) => {
     try {
       setTransaction(StakeStep.Stake, Transactions.Status.Confirm)
 
-      const onSuccess = () => cancelOnChange({
+      const onSuccess = (confirmedHash: string) => cancelOnChange({
         address,
         chainId,
         logic: () => {
@@ -60,7 +60,7 @@ const useStakeActions = (values: Input) => {
             },
           ]
 
-          openTxCompletedModal({ tokens, hash })
+          openTxCompletedModal({ tokens, hash: confirmedHash })
         },
       })
 
@@ -76,8 +76,9 @@ const useStakeActions = (values: Input) => {
       setTransaction(StakeStep.Stake, Transactions.Status.Processing)
 
       if (hash) {
-        await subgraphUpdate({ hash })
-        await onSuccess()
+        const confirmedHash = await subgraphUpdate({ hash })
+
+        await onSuccess(confirmedHash)
 
         setTransaction(StakeStep.Stake, Transactions.Status.Success)
       }
@@ -88,7 +89,10 @@ const useStakeActions = (values: Input) => {
       }
     }
     catch (error) {
-      setTransaction(StakeStep.Stake, Transactions.Status.Fail)
+      const isRejected = methods.checkIsRejected(error)
+      const status = isRejected ? Transactions.Status.Cancel : Transactions.Status.Fail
+
+      setTransaction(StakeStep.Stake, status)
 
       return Promise.reject(error)
     }

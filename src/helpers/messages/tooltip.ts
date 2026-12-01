@@ -1,11 +1,12 @@
+/* eslint-disable max-len */
 export default {
   queue: {
     en: 'The amount of {token} that enters the exit queue.',
-    ru: 'Количество {token}, которое попадает в очередь выхода.',
+    ru: 'Количество {token}, которое попадает в очередь на выход.',
     fr: 'Le montant de {token} qui entre dans la file de sortie.',
     es: 'La cantidad de {token} que entra en la cola de salida.',
     pt: 'A quantidade de {token} que entra na fila de saída.',
-    de: 'Der Betrag von {token}, der in die Ausstiegswarteschlange gelangt.',
+    de: 'Der Betrag von {token}, der in die Austritts-Warteschlange gelangt.',
     zh: '{token} 进入退出队列的数量。',
   },
   gas: {
@@ -24,7 +25,7 @@ export default {
     es: 'Por favor, reclame su solicitud de desempeño tan pronto como sea reclamable para evitar penalizaciones.',
     pt: 'Por favor, reivindique seu pedido de desimpulsionamento assim que se tornar reivindicável para evitar penalidades.',
     de: 'Bitte fordern Sie Ihre Entboost-Anfrage ein, sobald sie einforderbar ist, um Strafen zu vermeiden.',
-    zh: '请在您的解除提升请求可以认领后尽快认领，以免受到惩罚。',
+    zh: '请在取消 Boost 请求可领取后尽快领取，以免受到惩罚。',
   },
   earnedRewards: {
     en: 'The total rewards earned since you started staking. Rewards are updated every 24 hours.',
@@ -55,7 +56,7 @@ export default {
       Die aktuelle Entboost-Anforderung muss <CustomComponent /> bevor Sie erneut boosten können.
     `,
     zh: `
-      当前的取消加速请求必须在再次加速之前 <CustomComponent />。
+      当前的取消 Boost 请求必须在再次 Boost 之前 <CustomComponent />。
     `,
   },
   unboostDisabled: {
@@ -78,7 +79,7 @@ export default {
       Die aktuelle Entboosting-Anfrage muss <CustomComponent /> sein, bevor Sie erneut entboosten können.
     `,
     zh: `
-      当前的取消提升请求必须是<CustomComponent />后才能再次取消提升
+      当前的取消 Boost 请求必须<CustomComponent />后才能再次取消 Boost
     `,
   },
   unstakeQueueV1: {
@@ -104,8 +105,8 @@ export default {
       Você continua a ganhar recompensas de staking enquanto os validadores estão na fila de saída.
     `,
     de: `
-      Derzeit dauert es bis zu {queueDays} Tage, bis die Validatoren austreten und {depositToken} eingefordert werden kann.
-      Sie verdienen weiterhin Staking-Belohnungen, während sich die Validatoren in der Austrittswarteschlange befinden.
+      Derzeit dauert es bis zu {queueDays} Tage, bis die Validatoren austreten und {depositToken} beansprucht werden kann.
+      Sie verdienen weiterhin Staking-Belohnungen, während sich die Validatoren in der Austritts-Warteschlange befinden.
     `,
     zh: `
       当前，验证器退出并且 {depositToken} 可被领取可能需要长达 {queueDays} 天
@@ -137,9 +138,9 @@ export default {
   },
   duration: {
     en: 'It may take up to {queueDays, plural, one {# day} other {# days}} for an exit request to be processed on the {network} network.',
-    ru: 'Обработка запроса на выход в сети {network} может занять до {queueDays, plural, one {# дня} other {# дней}}.',
+    ru: 'Обработка запроса на выход в сети {network} может занять до {queueDays, plural, one {# дня} few {# дней} other {# дней}}.',
     fr: 'Il peut falloir jusqu\'à {queueDays, plural, one {# jour} other {# jours}} pour qu\'une demande de sortie soit traitée sur le réseau {network}.',
-    es: 'Puede tardar hasta {queueDays, plural, one {# día} other {# días}} en procesarse una solicitud de salida en la red {network}.',
+    es: 'Procesar tu solicitud de salida en la red {network} puede tardar hasta {queueDays, plural, one {# día} other {# días}}.',
     pt: 'Pode levar até {queueDays, plural, one {# dia} other {# dias}} para que um pedido de saída seja processado na rede {network}.',
     de: 'Es kann bis zu {queueDays, plural, one {# Tag} other {# Tagen}} dauern, bis eine Ausstiegsanfrage im Netzwerk {network} bearbeitet wird.',
     zh: '{network}网络上的退出请求可能需要最多{queueDays, plural, one {# 天} other {# 天}}来处理。',
@@ -152,5 +153,14 @@ export default {
     pt: 'Em média, as saídas do último mês levaram {avgQueueDays, plural, one {# dia} other {# dias}} para serem concluídas',
     de: 'Im Durchschnitt dauerten die Ausstiege im letzten Monat {avgQueueDays, plural, one {# Tag} other {# Tage}}',
     zh: '平均而言，上个月完成退出耗时 {avgQueueDays, plural, one {# 天} other {# 天}}',
+  },
+  temporarilyUnavailable: {
+    en: 'This action is temporarily unavailable. Please try again later.',
+    ru: 'Действие временно недоступно. Попробуйте позже.',
+    fr: 'Cette action est temporairement indisponible. Veuillez réessayer plus tard.',
+    es: 'Esta acción no está disponible temporalmente. Inténtalo de nuevo más tarde.',
+    pt: 'Esta ação está temporariamente indisponível. Tente novamente mais tarde.',
+    de: 'Diese Aktion ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.',
+    zh: '此操作暂时不可用，请稍后再试。',
   },
 }

@@ -76,6 +76,8 @@ export const createSetVaultData: Wrapper = ({ page, wallet }) => (
         isMoreV2: true,
       },
       isPostPectra: true,
+      isStateUpdateRequired: false,
+      lastUpdateStateTimestamp: null,
     }
 
     await page.addInitScript((payload) => {

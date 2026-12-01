@@ -12,7 +12,7 @@ export default {
     en: 'The transaction has been sent. Please wait for it to be confirmed.',
     ru: 'Транзакция отправлена. Пожалуйста, подождите её подтверждения.',
     fr: 'La transaction a été envoyée. Veuillez attendre sa confirmation.',
-    es: 'La transacción ha sido enviada. Por favor, espere a que sea confirmada.',
+    es: 'La transacción se ha enviado. Espera a que se confirme.',
     pt: 'A transação foi enviada. Aguarde sua confirmação.',
     de: 'Die Transaktion wurde gesendet. Bitte warten Sie auf die Bestätigung.',
     zh: '交易已发送。请等待确认。',
@@ -62,6 +62,15 @@ export default {
     de: 'Die Transaktion wurde bestätigt',
     zh: '交易已确认',
   },
+  successDataDelayed: {
+    en: 'Transaction has been confirmed. If the data has not updated, refresh the page after a while',
+    ru: 'Транзакция подтверждена. Если данные не обновились, обновите страницу через некоторое время',
+    fr: 'La transaction a été confirmée. Si les données ne sont pas à jour, actualisez la page dans quelques instants',
+    es: 'La transacción ha sido confirmada. Si los datos no se han actualizado, recarga la página dentro de un rato',
+    pt: 'A transação foi confirmada. Se os dados não foram atualizados, recarregue a página daqui a pouco',
+    de: 'Die Transaktion wurde bestätigt. Falls die Daten nicht aktualisiert wurden, laden Sie die Seite nach einer Weile neu',
+    zh: '交易已确认。如果数据未更新，请稍后刷新页面',
+  },
   waitingConfirmation: {
     en: 'Awaiting confirmation',
     ru: 'Ожидание подтверждения',
@@ -78,7 +87,7 @@ export default {
     es: 'Tendrá que esperar hasta que se complete esta solicitud de desimpulso antes de desimpulsar más osETH.',
     pt: 'Você precisará aguardar até que essa solicitação de retirada de impulso seja concluída antes de retirar o impulso de mais osETH.',
     de: 'Sie müssen warten, bis diese Anforderung zum Entboosten abgeschlossen ist, bevor Sie mehr osETH entboosten können.',
-    zh: '您需要等到此解除加速请求完成后，才能进一步解除osETH的加速。',
+    zh: '您需要等到此取消 Boost 请求完成后，才能对更多 osETH 取消 Boost。',
   },
   boostUpgrade: {
     en: 'Boost position upgrade will be included in the transaction batch.',
@@ -88,5 +97,34 @@ export default {
     pt: 'A atualização da posição Boost será incluída no lote de transações.',
     de: 'Die Boost-Position-Aufrüstung wird in den Transaktionsstapel aufgenommen.',
     zh: '提升位置将包含在交易批处理中。',
+  },
+  boostEoaWarning: {
+    en: `
+      Your wallet may warn you about transacting with an EOA. 
+      You can ignore this, it’s a calculated contract address for your boost position.
+    `,
+    ru: `
+      Ваш кошелек может предупредить вас о транзакции с EOA. 
+      Вы можете игнорировать это, это рассчитанный адрес контракта для вашей буст позиции.
+    `,
+    fr: `
+      Votre portefeuille peut vous avertir quant au fait d'effectuer une transaction avec un EOA. 
+      Vous pouvez ignorer cela, il s'agit d'une adresse de contrat calculée pour votre position de boost.
+    `,
+    es: `
+      Tu billetera puede advertirte sobre una transacción con un EOA.
+      Puedes ignorarlo: es la dirección de contrato calculada para tu posición Boost.
+    `,
+    pt: `
+      Sua carteira pode avisá-lo sobre transações com um EOA. 
+      Você pode ignorar isso, é um endereço de contrato calculado para sua posição de boost.
+    `,
+    de: `
+      Ihr Wallet kann Sie davor warnen, mit einem EOA Transaktionen durchzuführen. 
+      Sie können dies ignorieren, es ist eine berechnete Vertragsadresse für Ihre Boost-Position.
+    `,
+    zh: `
+      您的钱包可能会警告您与一个EOA进行交易。您可以忽略这个警告，这是为您的boost持仓计算出的合约地址。
+    `,
   },
 }

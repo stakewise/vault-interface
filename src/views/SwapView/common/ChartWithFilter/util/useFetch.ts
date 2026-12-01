@@ -18,6 +18,7 @@ type Input = {
 type Output = {
   data: Charts.MainData
   isFetching: boolean
+  isInitialFetching: boolean
 }
 
 type State = {
@@ -141,6 +142,7 @@ const useFetch = (input: Input): Output => {
     return {
       data: [ { data } ],
       isFetching: state.isFetching,
+      isInitialFetching: state.isFetching && state.data === initialData,
     }
   }, [ type, state ])
 }

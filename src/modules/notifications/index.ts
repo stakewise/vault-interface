@@ -22,6 +22,7 @@ declare global {
     }
 
     type CloseNotification = (id: number) => void
+    type CloseThread = (thread: string) => void
     type Subscribe = (event: Event, handler: SubscribeHandler) => void
     type Unsubscribe = (event: Event, handler: SubscribeHandler) => void
     type OpenNotification = (props: OpenNotificationProps) => void
@@ -30,7 +31,7 @@ declare global {
 }
 
 
-import { subscribe, unsubscribe, open, close, closeAll } from './manager'
+import { subscribe, unsubscribe, open, close, closeAll, closeThread } from './manager'
 import useNotificationTimeout from './useNotificationTimeout'
 import Controller from './Controller'
 
@@ -40,6 +41,7 @@ export default {
   useNotificationTimeout,
   unsubscribe,
   subscribe,
+  closeThread,
   closeAll,
   close,
   open,

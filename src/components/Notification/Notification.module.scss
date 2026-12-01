@@ -52,6 +52,18 @@
     }
   }
 
+  &.warning::before {
+    @include light-theme {
+      background-color: #e2ba8d;
+      border-color: #c6a37b;
+    }
+
+    @include dark-theme {
+      background-color: #76624c;
+      border-color: #957c5f;
+    }
+  }
+
   &.closed {
     opacity: 0;
     transition: all 0.3s ease-out;

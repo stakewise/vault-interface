@@ -70,7 +70,7 @@ export default {
       fr: 'Le montant de {mintToken} que vous avez minté. Le {mintToken} peut être utilisé sur les plateformes DeFi tandis que votre {depositToken} reste staké.',
       es: 'La cantidad de {mintToken} que ha minteado. El {mintToken} se puede utilizar en plataformas DeFi mientras su {depositToken} permanece staked.',
       pt: 'A quantidade de {mintToken} que você mintou. O {mintToken} pode ser usado em plataformas DeFi enquanto seu {depositToken} permanece staked.',
-      de: 'Die Menge an {mintToken}, die Sie gemintet haben. Der {mintToken} kann auf DeFi-Plattformen verwendet werden, während Ihr {depositToken} gestaked bleibt.',
+      de: 'Die Menge an {mintToken}, die Sie gemintet haben. Der {mintToken} kann auf DeFi-Plattformen verwendet werden, während Ihr {depositToken} gestakt bleibt.',
       zh: '您铸造的{mintToken}数量。 在您的{depositToken}保持质押状态时，{mintToken}可以在DeFi平台上使用。',
     },
     queue: {

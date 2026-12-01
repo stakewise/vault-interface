@@ -1,11 +1,10 @@
 import { useMemo } from 'react'
 import { useStore } from 'hooks'
+import { envFlags } from 'helpers'
 import { useConfig } from 'config'
 
 import messages from './messages'
 
-
-const isEnvUnboostDisabled = Boolean(process.env.NEXT_PUBLIC_DISABLE_UNBOOST)
 
 const storeSelector = (store: Store) => ({
   boostedShares: store.vault.user.balances.boost.shares,
@@ -29,7 +28,7 @@ const useUnboostDisabled = () => {
     || isBoostQueued
     || isReadOnlyMode
     || !boostedShares
-    || isEnvUnboostDisabled
+    || envFlags.isUnboostDisabled
     || isBalancesFetching
   )
 

@@ -26,6 +26,15 @@ export default {
     de: 'Burn',
     zh: '销毁',
   },
+  burnMintToken: {
+    en: 'Burn {mintToken}',
+    ru: 'Сжечь {mintToken}',
+    fr: 'Brûler {mintToken}',
+    es: 'Quemar {mintToken}',
+    pt: 'Queimar {mintToken}',
+    de: 'Verbrennen {mintToken}',
+    zh: '销毁 {mintToken}',
+  },
   max: {
     en: 'Max',
     ru: 'Макс',
@@ -69,7 +78,7 @@ export default {
     es: 'Boost',
     pt: 'Boost',
     de: 'Boost',
-    zh: '提升',
+    zh: 'Boost',
   },
   download: {
     en: 'Download',
@@ -87,7 +96,7 @@ export default {
     es: 'Unboost',
     pt: 'Unboost',
     de: 'Unboost',
-    zh: '取消加速',
+    zh: '取消 Boost',
   },
   unstake: {
     en: 'Unstake',
@@ -113,7 +122,7 @@ export default {
     fr: 'File d\'attente de désengagement',
     es: 'Cola de desestacado',
     pt: 'Fila de desestaking',
-    de: 'Warteschlange für Unstake',
+    de: 'Unstake-Queue',
     zh: '取消质押队列',
   },
   claim: {
@@ -122,12 +131,12 @@ export default {
     fr: 'Réclamer',
     es: 'Reclamar',
     pt: 'Reivindicar',
-    de: 'Einfordern',
+    de: 'Beanspruchen',
     zh: '索取',
   },
   export: {
     en: 'Export',
-    ru: 'Экспортировать',
+    ru: 'Экспорт',
     fr: 'Exporter',
     es: 'Exportar',
     pt: 'Exportar',
@@ -136,8 +145,8 @@ export default {
   },
   unboostQueue: {
     en: 'Unboost queue',
-    ru: 'Очередь на снятие буста',
-    fr: 'File d\'attente pour Unboost',
+    ru: 'Очередь анбуста',
+    fr: 'File d\'unboost',
     es: 'Cola de desactivación del boost',
     pt: 'Fila de Unboost',
     de: 'Unboost-Warteschlange',

@@ -63,10 +63,6 @@ const Modal: React.FC<ModalProps> = (props) => {
         root.ariaHidden = null
       }
     })
-
-    return () => {
-      document.body.style.overflow = ''
-    }
   }, [])
 
   const handleClose = useCallback(() => {

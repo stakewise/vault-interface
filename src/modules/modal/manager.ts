@@ -5,6 +5,12 @@ const events = new EventAggregator()
 const modals: { [name: string]: boolean } = {}
 const waitingModals: { [key: string]: any } = {}
 
+const updateBodyScroll = () => {
+  const hasVisibleModal = Object.values(modals).some(Boolean)
+
+  document.body.style.overflow = hasVisibleModal ? 'hidden' : ''
+}
+
 const subscribe = <Props extends {}>(modalName: string, handler: Modals.SubscribeHandler<Props>) => {
   const modalExists = modals[modalName] !== undefined
 
@@ -26,6 +32,7 @@ const subscribe = <Props extends {}>(modalName: string, handler: Modals.Subscrib
 const unsubscribe = <Props extends {}>(modalName: string, handler: Modals.SubscribeHandler<Props>) => {
   delete modals[modalName]
   events.unsubscribe(modalName, handler)
+  updateBodyScroll()
 }
 
 const openModal = <Props extends {}>(modalName: string, props?: Props) => {
@@ -39,7 +46,7 @@ const openModal = <Props extends {}>(modalName: string, props?: Props) => {
   modals[modalName] = true
   delete waitingModals[modalName]
   events.dispatch(modalName, true, props)
-  document.body.style.overflow = 'hidden'
+  updateBodyScroll()
 }
 
 const closeModal = (modalName: string): void => {
@@ -50,7 +57,7 @@ const closeModal = (modalName: string): void => {
 
   modals[modalName] = false
   events.dispatch(modalName, false)
-  document.body.style.overflow = ''
+  updateBodyScroll()
 }
 
 const getModals = () => modals

@@ -1,7 +1,8 @@
 import { useCallback, useState, useEffect } from 'react'
 import { parseEther } from 'ethers'
 import { useConfig } from 'config'
-import { useStore } from 'hooks'
+import { methods } from 'helpers'
+import { useStore, useLatestRequest } from 'hooks'
 
 
 const storeSelector = (store: Store) => ({
@@ -23,24 +24,36 @@ const useFullUnstakeBurnAmount = () => {
     isBalancesFetching,
   } = useStore(storeSelector)
 
+  const latestRequest = useLatestRequest()
   const [ fullUnstakeBurnAmount, setFullUnstakeBurnAmount ] = useState<bigint | null>(null)
 
   const isFetching = isBalancesFetching || isVaultFetching
 
   const calculateBurn = useCallback(async () => {
+    const isLatestRequest = latestRequest.start()
+
+    if (isFetching) {
+      return
+    }
+
+    if (!hasMintBalance || !address) {
+      setFullUnstakeBurnAmount(null)
+
+      return
+    }
+
     try {
-      if (hasMintBalance && !isFetching && address) {
-        const sharesToBurn = await sdk.osToken.getBurnAmountForUnstake({
+      const mockE2E = methods.insertMockE2E<bigint>('user/setFullUnstakeBurnAmount')
+
+      const sharesToBurn = mockE2E
+        ? mockE2E
+        : await sdk.osToken.getBurnAmountForUnstake({
           userAddress: address,
           vaultAddress,
         })
 
-        if (sharesToBurn > minBurnAmount) {
-          setFullUnstakeBurnAmount(sharesToBurn)
-        }
-        else {
-          setFullUnstakeBurnAmount(null)
-        }
+      if (isLatestRequest()) {
+        setFullUnstakeBurnAmount(sharesToBurn > minBurnAmount ? sharesToBurn : null)
       }
     }
     catch (error) {
@@ -53,6 +66,7 @@ const useFullUnstakeBurnAmount = () => {
     address,
     isFetching,
     vaultAddress,
+    latestRequest,
     hasMintBalance,
   ])
 

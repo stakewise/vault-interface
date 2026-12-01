@@ -83,9 +83,9 @@ const swap: E2E.Fixture<SwapFixture> = async ({ page, graphql, transactions, ele
 
     actions: {
       unstake: createUnstake({ page, transactions }),
-      boost: createBoost({ page, transactions, api }),
+      boost: createBoost({ page, transactions, api, graphql }),
       burn: createBurn({ page, transactions, helpers }),
-      unboost: createUnboost({ page, transactions, api }),
+      unboost: createUnboost({ page, transactions, api, graphql }),
       mint: createMint({ page, transactions, helpers, user }),
       stake: createStake({ page, transactions, user, helpers }),
     },

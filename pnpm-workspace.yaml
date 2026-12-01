@@ -1,3 +1,7 @@
 packages:
   - "."
   - "cli"
+
+minimumReleaseAge: 4320
+minimumReleaseAgeExclude:
+  - '@stakewise/*'

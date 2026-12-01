@@ -3,7 +3,7 @@ import { useConfig } from 'config'
 import { ZeroAddress } from 'ethers'
 import { createErc20Contract } from 'sdk'
 
-import { commonMessages } from 'helpers'
+import { commonMessages, methods } from 'helpers'
 import notifications from 'modules/notifications'
 
 import useObjectState from '../controls/useObjectState'
@@ -22,7 +22,6 @@ const initialState: State = {
 
 export type CheckAllowanceInput = {
   allowance: bigint
-  count?: number
   hash?: string
 }
 
@@ -32,12 +31,16 @@ type Input = {
   skip?: boolean
 }
 
+const checkDelay = 250
+const checkAttempts = 21
+
 const useAllowance = (values: Input) => {
-  const { recipient, tokenAddress } = values
+  const { recipient, tokenAddress, skip: isSkipRequested } = values
 
   const { address, readOnlyProvider } = useConfig()
 
-  const skip = values.skip || !address || !tokenAddress || recipient === ZeroAddress
+  const isRequestDisabled = !address || recipient === ZeroAddress
+  const skip = isSkipRequested || isRequestDisabled || !tokenAddress
 
   const handleTransaction = useTransaction()
 
@@ -49,14 +52,19 @@ const useAllowance = (values: Input) => {
   const allowanceRef = useRef(allowance)
   allowanceRef.current = allowance
 
+  const requestAllowance = useCallback(() => {
+    const tokenContract = createErc20Contract(tokenAddress, readOnlyProvider)
+
+    return tokenContract.allowance(address as string, recipient)
+  }, [ address, tokenAddress, recipient, readOnlyProvider ])
+
   const fetchAllowance = useCallback(async () => {
-    if (!address || recipient === ZeroAddress) {
+    if (isRequestDisabled) {
       return allowanceRef.current
     }
 
     try {
-      const tokenContract = createErc20Contract(tokenAddress, readOnlyProvider)
-      const allowance = await tokenContract.allowance(address, recipient)
+      const allowance = await requestAllowance()
 
       setState({
         allowance,
@@ -77,7 +85,7 @@ const useAllowance = (values: Input) => {
 
       return allowanceRef.current
     }
-  }, [ address, tokenAddress, recipient, readOnlyProvider, setState ])
+  }, [ isRequestDisabled, requestAllowance, setState ])
 
   useEffect(() => {
     if (skip) {
@@ -92,24 +100,28 @@ const useAllowance = (values: Input) => {
     }
   }, [ skip, fetchAllowance, setState ])
 
-  const checkAllowance = useCallback(async ({ allowance, hash, count = 0 }: CheckAllowanceInput) => {
+  const checkAllowance = useCallback(async ({ allowance, hash }: CheckAllowanceInput) => {
     if (hash) {
-      await handleTransaction(hash)
+      await handleTransaction({ hash })
     }
 
-    const newAllowance = await fetchAllowance()
-
-    if (allowance === newAllowance) {
-      if (count < 20) {
-        await new Promise((resolve) => setTimeout(resolve, 250 * count))
-
-        return checkAllowance({ allowance, count: count + 1 })
-      }
-      else {
-        return Promise.reject('The allowance has not changed')
-      }
+    if (isRequestDisabled) {
+      return Promise.reject('The allowance has not changed')
     }
-  }, [ fetchAllowance, handleTransaction ])
+
+    const newAllowance = await methods.retry({
+      attempts: checkAttempts,
+      delay: (attempt) => checkDelay * attempt,
+      action: requestAllowance,
+      isDone: (result) => result !== allowance,
+      error: 'The allowance has not changed',
+    })
+
+    setState({
+      allowance: newAllowance,
+      isFetching: false,
+    })
+  }, [ isRequestDisabled, requestAllowance, handleTransaction, setState ])
 
   return useMemo(() => ({
     allowance,

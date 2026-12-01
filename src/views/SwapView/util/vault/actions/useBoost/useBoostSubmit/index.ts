@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import notifications from 'modules/notifications'
-import { useStore, useActions } from 'hooks'
+import { useStore, useActions, useTxErrorNotification } from 'hooks'
 import { BoostStep } from 'helpers/enums'
 import { commonMessages } from 'helpers'
 import { useConfig } from 'config'
@@ -42,6 +41,7 @@ const useBoostSubmit = (values: Input): Output => {
   const { vaultAddress, field, fetchAllUserData } = values
 
   const actions = useActions()
+  const notifyError = useTxErrorNotification()
   const { address } = useConfig()
 
   const { leverageStrategyData } = useStore(storeSelector)
@@ -142,12 +142,7 @@ const useBoostSubmit = (values: Input): Output => {
     catch (error: any) {
       actions.ui.resetBottomLoader()
 
-      console.error('Boost send transaction error', error as Error)
-
-      notifications.open({
-        type: error.isCancel ? 'info' : 'error',
-        text: error.isCancel ? commonMessages.notification.cancelled : commonMessages.notification.failed,
-      })
+      notifyError(error)
 
       return Promise.reject(error)
     }
@@ -157,6 +152,7 @@ const useBoostSubmit = (values: Input): Output => {
     }
   }, [
     actions,
+    notifyError,
     address,
     vaultAddress,
     boost,

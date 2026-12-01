@@ -152,10 +152,8 @@ const useBoostActions = (values: Input) => {
         permitParams,
         leverageStrategyData,
       }),
-      confirm: (values) => {
-        hash = values.hash
-
-        return subgraphUpdate(values)
+      confirm: async (values) => {
+        hash = await subgraphUpdate(values)
       },
       setTransaction,
     })
@@ -175,8 +173,10 @@ const useBoostActions = (values: Input) => {
     let permitParams
 
     if (permitAddress && isPermitRequired) {
-      const code = await signSDK.provider.getCode(userAddress)
-      const isMultiSig = code !== '0x'
+      const isMultiSig = await getters.isContractWallet({
+        address: userAddress,
+        provider: signSDK.provider,
+      })
 
       if (isMultiSig) {
         await handleApprove({

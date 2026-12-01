@@ -1,5 +1,7 @@
 export * as unixDate from './unixDate'
+export { default as isDustStake } from './isDustStake'
 export { default as getReferrer } from './getReferrer'
-export { default as isEqualAddresses } from './isEqualAddresses'
 export { default as getVaultAddress } from './getVaultAddress'
+export { default as isEqualAddresses } from './isEqualAddresses'
+export { default as isContractWallet } from './isContractWallet'
 export { default as getDefaultNetwork } from './getDefaultNetwork'

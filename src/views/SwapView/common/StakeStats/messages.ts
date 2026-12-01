@@ -1,7 +1,7 @@
 export default {
   tvl: {
     en: 'Total value locked',
-    ru: 'Общая заблокированная стоимость',
+    ru: 'TVL',
     fr: 'Valeur totale verrouillée',
     es: 'Valor total bloqueado',
     pt: 'Valor total bloqueado',

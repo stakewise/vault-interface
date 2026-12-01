@@ -12,3 +12,6 @@ export type { SetMintTokenData } from './setMintTokenData'
 
 export { createSetMaxWithdrawAssets } from './setMaxWithdrawAssets'
 export type { SetMaxWithdrawAssets } from './setMaxWithdrawAssets'
+
+export { createSetMaxUnstakeWithBurn } from './setMaxUnstakeWithBurn'
+export type { SetMaxUnstakeWithBurn } from './setMaxUnstakeWithBurn'
