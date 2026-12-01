@@ -4,38 +4,82 @@ on:
   pull_request:
     branches: [ main ]
 
+concurrency:
+  group: ${{ github.workflow_ref }}
+  cancel-in-progress: true
+
 jobs:
   e2e:
     name: E2E testing
     permissions:
       contents: read
       packages: read
+      deployments: read
     runs-on: ubuntu-latest
 
     container: mcr.microsoft.com/playwright:v1.57.0-jammy
 
     steps:
-      - name: Get preview link
-        uses: zentered/vercel-preview-url@fba568fc6d882ae788a9724d7e28dee618728771
+      - name: Await Vercel preview
         id: preview
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        uses: actions/github-script@d7906e4ad0b1822421a7e6a35d5ca353c962f410
         with:
-          vercel_team_id: ${{ secrets.VERCEL_ORG_ID }}
-          vercel_project_id: ${{ secrets.VERCEL_PROJ_ID }}
+          script: |
+            const { owner, repo } = context.repo
+            const { sha } = context.payload.pull_request.head
+
+            const timeout = 15 * 60 * 1000
+            const interval = 15 * 1000
+            const deadline = Date.now() + timeout
+
+            while (Date.now() < deadline) {
+              const { data: deployments } = await github.rest.repos.listDeployments({
+                owner,
+                repo,
+                sha,
+                environment: 'Preview',
+                per_page: 1,
+              })
+
+              const [ deployment ] = deployments
+
+              if (deployment) {
+                const { data: statuses } = await github.rest.repos.listDeploymentStatuses({
+                  owner,
+                  repo,
+                  deployment_id: deployment.id,
+                  per_page: 1,
+                })
+
+                const [ status ] = statuses
+
+                if (status?.state === 'success') {
+                  core.setOutput('preview_url', status.environment_url)
+                  return
+                }
+
+                const isFailed = [ 'failure', 'error' ].includes(status?.state)
+
+                if (isFailed) {
+                  core.setFailed(`Vercel preview ${status.state}: ${status.log_url}`)
+                  return
+                }
+              }
+
+              await new Promise((resolve) => setTimeout(resolve, interval))
+            }
+
+            core.setFailed(`Vercel preview for ${sha} is not ready after ${timeout / 60000} minutes`)
 
       - name: Checkout 🛎️
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
 
       - name: Setup pnpm
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           version: 10.25.0
 
       - name: Setup Node.js
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f
         with:
           node-version: '24.12.0'
@@ -43,31 +87,19 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         run: |
           pnpm install --frozen-lockfile --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
 
-      - name: Awaiting WEB deployment to be ready
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
-        uses: UnlyEd/github-action-await-vercel@acd5b5d73234ad5a21031e954edaf9895643d36c
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        with:
-          deployment-url: ${{ steps.preview.outputs.preview_url }}
-          timeout: 600
-
       - name: Install Foundry
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         uses: foundry-rs/foundry-toolchain@8789b3e21e6c11b2697f5eb56eddae542f746c10
 
       - name: Run tests
-        if: ${{ steps.preview.outputs.deployment_state != 'CANCELED' }}
         env:
           CI: true
           WITH_ANVIL: true
-          URL: https://${{ steps.preview.outputs.preview_url }}
+          URL: ${{ steps.preview.outputs.preview_url }}
           RPC_URL: ${{ secrets.RPC_URL }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: pnpm run e2e
