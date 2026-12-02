@@ -20,9 +20,9 @@ export default {
   osTokenStats: {
     en: '{mintToken} stats',
     ru: '{mintToken} статистика',
-    fr: 'Statistiques de {mintToken}',
-    es: 'Estadísticas de {mintToken}',
-    pt: 'Estatísticas de {mintToken}',
+    fr: 'Stats {mintToken}',
+    es: 'Datos de {mintToken}',
+    pt: 'Dados de {mintToken}',
     de: '{mintToken}-Statistiken',
     zh: '{mintToken} 统计',
   },

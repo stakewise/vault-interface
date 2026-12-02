@@ -50,7 +50,7 @@ const useAutoFetch = (values: UseAutoFetchProps) => {
       if (timeLeft) {
         const timeout = setTimeout(() => {
           handleFetch()
-        }, timeLeft || interval)
+        }, timeLeft)
 
         return () => {
           clearTimeout(timeout)

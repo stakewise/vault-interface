@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { useConfig } from 'config'
 import { formatEther } from 'ethers'
 import { useFiatValues, useStore } from 'hooks'
-import { commonMessages, methods } from 'helpers'
+import { commonMessages, methods, getters } from 'helpers'
 
-import { swapCtx, vaultHooks } from 'views/SwapView/util'
+import { swapCtx, vaultHooks, getApyValue } from 'views/SwapView/util'
 import { TableProps } from 'views/SwapView/common'
 
 import messages from './messages'
@@ -13,13 +13,18 @@ import messages from './messages'
 const storeSelector = (store: Store) => ({
   mintTokenRate: store.mintToken.rate,
   userAPY: store.vault.user.balances.userAPY,
+  stakedAssets: store.vault.user.balances.stakedAssets,
+  boostedShares: store.vault.user.balances.boost.shares,
   protocolFeePercent: store.vault.base.data.protocolFeePercent,
 })
 
 const useOptions = () => {
   const { address, sdk, isReadOnlyMode } = useConfig()
 
-  const { userAPY, protocolFeePercent, mintTokenRate } = useStore(storeSelector)
+  const { userAPY, stakedAssets, boostedShares, protocolFeePercent, mintTokenRate } = useStore(storeSelector)
+
+  const isDustStake = getters.isDustStake({ stakedAssets, boostedShares })
+  const baseApy = isDustStake ? 0 : userAPY
 
   const rate = methods.formatTokenValue(mintTokenRate)
 
@@ -28,7 +33,7 @@ const useOptions = () => {
 
   const { mint } = swapCtx.useData()
 
-  const { newAPY, isApyHidden, isFetching: isApyFetching } = vaultHooks.helpers.useAPY({
+  const { newAPY, isFetching: isApyFetching } = vaultHooks.helpers.usePositionPreview({
     field: mint.field,
     type: 'mint',
   })
@@ -87,17 +92,12 @@ const useOptions = () => {
       })
     }
 
-    if (!isApyHidden) {
-      result.unshift({
-        values: {
-          prev: methods.formatApy(userAPY),
-          next: methods.formatApy(newAPY),
-        },
-        text: commonMessages.apy,
-        isFetching: isApyFetching,
-        dataTestId: 'table-apy',
-      })
-    }
+    result.unshift({
+      ...getApyValue({ currentApy: baseApy, nextApy: newAPY }),
+      text: commonMessages.apy,
+      isFetching: isApyFetching,
+      dataTestId: 'table-apy',
+    })
 
     return result
   }, [
@@ -108,8 +108,7 @@ const useOptions = () => {
     percent,
     address,
     fiatGas,
-    userAPY,
-    isApyHidden,
+    baseApy,
     isApyFetching,
     isReadOnlyMode,
   ])

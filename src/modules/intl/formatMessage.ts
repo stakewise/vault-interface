@@ -1,6 +1,7 @@
 import replaceSimpleVariables from './util/replaceSimpleVariables'
 import replacePluralVariables from './util/replacePluralVariables'
 import replaceSelectVariables from './util/replaceSelectVariables'
+import getDictionary from './getDictionary'
 import stripSpaces from './util/stripSpaces'
 
 
@@ -9,7 +10,9 @@ const formatMessage = (locale: string = 'en', message: Intl.MessageTranslation, 
     return message
   }
 
-  const localeMessage = message?.[locale as keyof Intl.MessageTranslation]
+  const dictionary = getDictionary(locale)
+  const dictionaryMessage = message?.id && dictionary?.[message.id]
+  const localeMessage = message?.[locale as Intl.LanguagesKeys] || dictionaryMessage
 
   let fMessage
 
@@ -19,7 +22,12 @@ const formatMessage = (locale: string = 'en', message: Intl.MessageTranslation, 
       return '{{ missed_translation }}'
     }
 
-    console.error(`Intl error: no value for locale: ${locale}`, message)
+    const isSilent = Boolean(message.id && (!dictionary || IS_PROD))
+
+    if (!isSilent) {
+      console.error(`Intl error: no value for locale: ${locale}`, message)
+    }
+
     fMessage = stripSpaces(String(message.en))
   }
   else {

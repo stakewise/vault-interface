@@ -11,8 +11,8 @@ export default {
   note: {
     en: 'Don\'t see your account? Try switching to',
     ru: 'Не видите свою учетную запись? Попробуйте переключиться на',
-    fr: 'Vous ne voyez pas votre compte ? Essayez de passer à',
-    es: '¿No ve su cuenta? Intente cambiar a',
+    fr: 'Vous ne voyez pas votre compte\u00a0? Essayez de passer à',
+    es: '¿No ves tu cuenta? Intenta cambiar a',
     pt: 'Não vê sua conta? Tente mudar para',
     de: 'Sie sehen Ihr Konto nicht? Versuchen Sie, zu wechseln zu',
     zh: '看不到您的账户？请尝试切换到',

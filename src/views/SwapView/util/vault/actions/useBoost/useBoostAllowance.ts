@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo } from 'react'
 import { useConfig } from 'config'
 import {
-  useStore,
   useApprove,
   useAllowance,
   useObjectState,
 } from 'hooks'
+
+import useHasBoostBalance from './useHasBoostBalance'
 
 
 type State = {
@@ -13,23 +14,19 @@ type State = {
   isFetching: boolean
 }
 
-const storeSelector = (store: Store) => ({
-  hasMintBalance: store.vault.user.balances.mintToken.hasMintBalance,
-})
-
 const useBoostAllowance = (vaultAddress: string | null) => {
   const { sdk, address, isGnosis, isTestnet } = useConfig()
 
-  const { hasMintBalance } = useStore(storeSelector)
+  const hasBoostBalance = useHasBoostBalance()
 
   const [ state, setState ] = useObjectState<State>({
     permitAddress: null,
-    isFetching: Boolean(address && !isGnosis && hasMintBalance),
+    isFetching: Boolean(address && !isGnosis && hasBoostBalance),
   })
 
   const { permitAddress, isFetching } = state
 
-  const skip = !permitAddress || isGnosis || !hasMintBalance
+  const skip = !permitAddress || isGnosis || !hasBoostBalance
 
   const { allowance, isFetching: isAllowanceFetching, checkAllowance } = useAllowance({
     tokenAddress: sdk.config.addresses.tokens.mintToken,
@@ -44,7 +41,7 @@ const useBoostAllowance = (vaultAddress: string | null) => {
   })
 
   const fetchPermitAddress = useCallback(async () => {
-    if (isGnosis || !hasMintBalance) {
+    if (isGnosis || !hasBoostBalance) {
       setState({ permitAddress: null, isFetching: false })
 
       return
@@ -74,7 +71,7 @@ const useBoostAllowance = (vaultAddress: string | null) => {
 
       setState({ isFetching: false })
     }
-  }, [ sdk, vaultAddress, address, isGnosis, isTestnet, hasMintBalance, setState ])
+  }, [ sdk, vaultAddress, address, isGnosis, isTestnet, hasBoostBalance, setState ])
 
   useEffect(() => {
     fetchPermitAddress()

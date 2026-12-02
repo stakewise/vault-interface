@@ -1,11 +1,13 @@
 import React from 'react'
 import { useStore } from 'hooks'
+import forms from 'modules/forms'
 
 import { vaultHooks } from 'views/SwapView/util'
 import { ClaimUnboostQueueNote } from 'views/SwapView/common'
 
 import BoostInfo from './BoostInfo/BoostInfo'
 import SubmitButton from './SubmitButton/SubmitButton'
+import BoostEoaWarning from './BoostEoaWarning/BoostEoaWarning'
 
 
 type BoostParams = Pick<
@@ -41,6 +43,9 @@ const BoostContent: React.FC<BoostContentProps> = (props) => {
 
   const { boostExitingPercent } = useStore(storeSelector)
 
+  const isFilled = forms.useFieldFilled(field)
+  const showEOAWarning = isFilled && !isBoostDisabled && !isBoostLoading
+
   return (
     <div className={className}>
       <SubmitButton
@@ -62,6 +67,11 @@ const BoostContent: React.FC<BoostContentProps> = (props) => {
             openGuideModal={openGuideModal}
             transactionPrice={transactionPrice}
           />
+        )
+      }
+      {
+        showEOAWarning && (
+          <BoostEoaWarning className="mt-12" />
         )
       }
     </div>

@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useStore, useActions, useBalances, useSubgraphUpdate } from 'hooks'
-import notifications from 'modules/notifications'
+import { useStore, useActions, useBalances, useSubgraphUpdate, useTxErrorNotification } from 'hooks'
 import { commonMessages } from 'helpers'
 import { useConfig } from 'config'
 
@@ -24,6 +23,7 @@ const useBurnSubmit = (values: Input) => {
 
   const actions = useActions()
   const subgraphUpdate = useSubgraphUpdate()
+  const notifyError = useTxErrorNotification()
   const { refetchDepositTokenBalance, refetchMintTokenBalance } = useBalances()
   const [ isSubmitting, setSubmitting ] = useState(false)
 
@@ -61,7 +61,7 @@ const useBurnSubmit = (values: Input) => {
       })
 
       if (hash) {
-        await subgraphUpdate({ hash })
+        const confirmedHash = await subgraphUpdate({ hash })
         await onSuccess()
 
         const tokens = [
@@ -73,7 +73,7 @@ const useBurnSubmit = (values: Input) => {
         ]
 
         field.reset()
-        openTxCompletedModal({ tokens, hash })
+        openTxCompletedModal({ tokens, hash: confirmedHash })
       }
 
       setSubmitting(false)
@@ -82,12 +82,7 @@ const useBurnSubmit = (values: Input) => {
       setSubmitting(false)
       actions.ui.resetBottomLoader()
 
-      console.error('Burn send transaction error', error as Error)
-
-      notifications.open({
-        type: 'error',
-        text: commonMessages.notification.failed,
-      })
+      notifyError(error)
 
       return Promise.reject(error)
     }
@@ -101,6 +96,7 @@ const useBurnSubmit = (values: Input) => {
     address,
     actions,
     vaultAddress,
+    notifyError,
     subgraphUpdate,
     cancelOnChange,
     fetchAllUserData,

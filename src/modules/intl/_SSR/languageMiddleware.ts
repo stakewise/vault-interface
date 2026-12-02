@@ -25,26 +25,21 @@ const _getServerLanguage = (request: NextRequest) => {
     const acceptLanguageHeader = request.headers.get('accept-language') || ''
     const languages = acceptLanguageHeader.split(',')
 
-    const languagePreferences = languages.map(lang => {
-      const [ language, priority ] = lang.trim().split('q=')
+    const languagePreferences = languages.map((item) => {
+      const [ tag, ...params ] = item.split(';')
+      const quality = params.find((param) => param.trim().startsWith('q='))
 
       return {
-        priority: priority ? parseFloat(priority) : 1.0,
-        language: language.trim().toLowerCase().replace(/-.*$/, ''),
+        priority: quality ? parseFloat(quality.trim().slice(2)) || 0 : 1.0,
+        language: tag.trim().toLowerCase().replace(/-.*$/, ''),
       }
     })
 
     languagePreferences.sort((a, b) => b.priority - a.priority)
 
-    const clientLanguage = languagePreferences?.[0]?.language as Intl.LanguagesKeys
+    const clientLanguage = languagePreferences.find(({ language }) => allLanguages.includes(language as Intl.LanguagesKeys))
 
-    let result = defaultLanguage as Intl.LanguagesKeys
-
-    if (clientLanguage && allLanguages.includes(clientLanguage)) {
-      result = clientLanguage
-    }
-
-    return result
+    return clientLanguage?.language || defaultLanguage
   }
   catch (error) {
     console.error(error)

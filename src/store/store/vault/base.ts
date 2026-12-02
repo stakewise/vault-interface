@@ -62,6 +62,7 @@ export const initialState: BaseState = {
     protocolFeePercent: '0',
     allocatorMaxBoostApy: 0,
     lastFeeUpdateTimestamp: '0',
+    lastUpdateStateTimestamp: null,
 
     isErc20: false,
     isPrivate: false,
@@ -71,6 +72,7 @@ export const initialState: BaseState = {
     isPostPectra: false,
     isSmoothingPool: false,
     isCollateralized: false,
+    isStateUpdateRequired: false,
 
     osTokenConfig: {
       ltvPercent: '0',

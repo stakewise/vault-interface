@@ -39,6 +39,14 @@ const close: Notifications.CloseNotification = (id) => {
   }
 }
 
+const closeThread: Notifications.CloseThread = (thread) => {
+  const notification = notifications.find((notification) => notification.thread === thread)
+
+  if (notification) {
+    close(notification.id)
+  }
+}
+
 const closeAll = (): void => {
   notifications.forEach((notification) => {
     close(notification.id)
@@ -52,5 +60,6 @@ export {
   closeAll,
   subscribe,
   unsubscribe,
+  closeThread,
   notifications,
 }

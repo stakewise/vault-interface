@@ -3,6 +3,7 @@ import helpers from './helpers'
 
 import useUser from './useUser'
 import useVault from './useVault'
+import useStrategyProxyEoaWarning from './useStrategyProxyEoaWarning'
 
 
 export default {
@@ -11,4 +12,5 @@ export default {
 
   useUser,
   useVault,
+  useStrategyProxyEoaWarning,
 }

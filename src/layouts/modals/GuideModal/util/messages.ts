@@ -14,16 +14,16 @@ export default {
         что приводит к большим наградам.
       `,
       fr: `
-        Gagnez plus de récompenses avec Boost!
+        Gagnez plus de récompenses avec Boost\u00a0!
         Boost augmente votre montant total d'ETH staké en utilisant de l'ETH emprunté sur
         <Href to="{url}" className="{linkClassName}">Aave</Href>,
         ce qui entraîne plus de récompenses.
       `,
       es: `
-        ¡Gane más recompensas con Boost!
-        Boost incrementa su cantidad total de ETH staked usando ETH prestado en
+        ¡Gana más recompensas con Boost!
+        Boost aumenta tu total de ETH en staking usando ETH prestado en
         <Href to="{url}" className="{linkClassName}">Aave</Href>,
-        lo que lleva a más recompensas.
+        lo que genera más recompensas.
       `,
       pt: `
         Ganhe mais recompensas com Boost!

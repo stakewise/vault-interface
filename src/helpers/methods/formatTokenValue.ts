@@ -30,15 +30,15 @@ const formatTokenValue = (value: bigint | string, isMinimalValueShow: boolean = 
 
     let result = isBigInt ? formatEther(value) : value
 
+    if (isMinimalValueShow && Number(result) > 0 && Number(result) < minimalValue) {
+      return '< 0.0001'
+    }
+
     // 4999.. => 5000.. (solves the -1wei in actions problem)
     result = Number(result).toFixed(5)
 
     if (!Number(result)) {
       return '0.00'
-    }
-
-    if (isMinimalValueShow && Number(result) > 0 && Number(result) < minimalValue) {
-      return '< 0.0001'
     }
 
     const isNegative = /^-/.test(result)

@@ -44,7 +44,7 @@ export default {
         Ihr erhöhter APY ist derzeit niedriger als der {type} APY, 
         was auf eine nicht eingelöste Unboost-Position, 
         einen gesenkten {type} APY oder einen erhöhten Borrow-APY bei Aave zurückzuführen sein kann. 
-        Bitte fordern Sie Ihre Unboost-Anfrage an oder ziehen Sie einen Unboost in Betracht, 
+        Bitte lösen Sie Ihre Unboost-Anfrage ein oder ziehen Sie einen Unboost in Betracht, 
         wenn sich der APY in den nächsten Tagen nicht normalisiert.
       `,
       zh: `

@@ -1,5 +1,5 @@
 'use client'
-import React, { useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo } from 'react'
 import intl from 'modules/intl'
 import theme from 'modules/theme'
 import { polyfills } from 'helpers'
@@ -25,10 +25,11 @@ type GlobalLayoutProps = {
   serverTheme: Theme.Input
   serializedStore?: string
   serverDevice: Device.Context
+  dictionaryUrls: Intl.DictionaryUrls
 }
 
 const GlobalLayout: React.FC<GlobalLayoutProps> = (values) => {
-  const { children, networkId, locale: initialLocale, serverDevice, serverTheme, serializedStore } = values
+  const { children, networkId, locale: initialLocale, serverDevice, serverTheme, serializedStore, dictionaryUrls } = values
 
   // Strange "_next" type values may come in
   const isValidLocale = languages.includes(initialLocale)
@@ -50,6 +51,10 @@ const GlobalLayout: React.FC<GlobalLayoutProps> = (values) => {
     document.documentElement.lang = locale
   }, [ locale ])
 
+  const handleSetLocale = useCallback((value: Intl.LanguagesKeys) => {
+    document.documentElement.lang = value
+  }, [])
+
   const store = useMemo(() => {
     const skipSSR = typeof window !== 'undefined' && window.location.search
       ? new URLSearchParams(window.location.search).get('skipSSR') === 'true'
@@ -69,6 +74,8 @@ const GlobalLayout: React.FC<GlobalLayoutProps> = (values) => {
         <intl.IntlProvider
           locale={locale as Intl.LanguagesKeys}
           locales={languages as unknown as Intl.LanguagesKeys[]}
+          dictionaryUrls={dictionaryUrls}
+          onSetLocale={handleSetLocale}
         >
           <ReduxProvider store={store}>
             <ConfigProvider serverNetworkId={networkId}>

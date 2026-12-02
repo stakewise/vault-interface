@@ -2,10 +2,10 @@ import { useMemo } from 'react'
 import { useConfig } from 'config'
 import { useFiatValues, useStore } from 'hooks'
 import { formatEther, parseUnits } from 'ethers'
-import { commonMessages, methods } from 'helpers'
+import { commonMessages, methods, getters } from 'helpers'
 
 import { TableProps } from 'views/SwapView/common'
-import { swapCtx, vaultHooks } from 'views/SwapView/util'
+import { swapCtx, vaultHooks, getApyValue } from 'views/SwapView/util'
 
 import messages from './messages'
 
@@ -13,6 +13,8 @@ import messages from './messages'
 const storeSelector = (store: Store) => ({
   apy: store.vault.base.data.apy,
   userApy: store.vault.user.balances.userAPY,
+  stakedAssets: store.vault.user.balances.stakedAssets,
+  boostedShares: store.vault.user.balances.boost.shares,
 })
 
 const useOptions = () => {
@@ -20,19 +22,20 @@ const useOptions = () => {
 
   const { stake } = swapCtx.useData()
 
-  const { newAPY, isApyHidden, isFetching: isApyFetching } = vaultHooks.helpers.useAPY({
+  const { newAPY, prevAssets, nextAssets, isFetching: isApyFetching } = vaultHooks.helpers.usePositionPreview({
     field: stake.field,
     type: 'stake',
     modifier: stake.getSwappedDepositAmount,
   })
 
-  const { apy, userApy } = useStore(storeSelector)
+  const { apy, userApy, stakedAssets, boostedShares } = useStore(storeSelector)
 
   const receive = vaultHooks.helpers.useStakeReceive(stake)
 
   const assets = vaultHooks.helpers.useAssets({
-    field: stake.field,
     type: 'stake',
+    prevAssets,
+    nextAssets,
   })
 
   const { fiatGas } = useFiatValues({
@@ -43,7 +46,8 @@ const useOptions = () => {
     },
   })
 
-  const diff = userApy - newAPY
+  const isDustStake = getters.isDustStake({ stakedAssets, boostedShares })
+  const baseApy = isDustStake ? 0 : userApy
 
   const selectedToken = stake.swapTokens.sellToken
 
@@ -92,45 +96,35 @@ const useOptions = () => {
       })
     }
 
-    if (!isApyHidden) {
-      const finallyApyResult = (diff > 0.01 || (!userApy && diff < 0))
-        ? {
-          values: {
-            prev: methods.formatApy(userApy),
-            next: methods.formatApy(newAPY),
-          },
-        }
-        : {
-          value: methods.formatApy(address ? newAPY : apy),
-        }
+    const apyValue = getApyValue({
+      currentApy: address ? baseApy : apy,
+      nextApy: address ? newAPY : apy,
+    })
 
-      result.unshift({
-        ...finallyApyResult,
-        text: commonMessages.apy,
-        tooltip: {
+    result.unshift({
+      ...apyValue,
+      text: commonMessages.apy,
+      tooltip: {
         ...messages.tooltips.apy,
-          values: {
-            depositToken: sdk.config.tokens.depositToken,
-          },
+        values: {
+          depositToken: sdk.config.tokens.depositToken,
         },
-        isFetching: isFetching,
-        dataTestId: 'table-apy',
-      })
-    }
+      },
+      isFetching,
+      dataTestId: 'table-apy',
+    })
 
     return result
   }, [
     sdk,
     apy,
-    diff,
     stake,
     assets,
     newAPY,
-    userApy,
+    baseApy,
     address,
     fiatGas,
     isFetching,
-    isApyHidden,
     selectedToken,
     isReadOnlyMode,
   ])

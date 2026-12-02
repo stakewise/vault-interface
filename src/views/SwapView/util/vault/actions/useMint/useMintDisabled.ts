@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { envFlags } from 'helpers'
 import { useConfig } from 'config'
 import forms from 'modules/forms'
 import { useStore } from 'hooks'
@@ -10,7 +11,6 @@ type Input = {
   field: Forms.Field<bigint>
 }
 
-const isEnvMintDisabled = Boolean(process.env.NEXT_PUBLIC_DISABLE_MINT)
 
 const storeSelector = (store: Store) => ({
   stakedAssets: store.vault.user.balances.stakedAssets,
@@ -30,7 +30,7 @@ const useMintDisabled = (values: Input) => {
     || isReadOnlyMode
     || !stakedAssets
     || Boolean(error)
-    || isEnvMintDisabled
+    || envFlags.isMintDisabled
     || !isCollateralized
   )
 

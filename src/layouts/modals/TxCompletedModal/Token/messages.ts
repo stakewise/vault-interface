@@ -23,7 +23,7 @@ export default {
     fr: '{token} staké',
     es: '{token} staked',
     pt: '{token} staked',
-    de: '{token} gestaked',
+    de: '{token} gestakt',
     zh: '{token} 已质押',
   },
   received: {
@@ -59,7 +59,7 @@ export default {
     fr: '{token} réclamé',
     es: '{token} reclamado',
     pt: '{token} reclamado',
-    de: '{token} eingefordert',
+    de: '{token} beansprucht',
     zh: '{token} 已索取',
   },
   boosted: {
@@ -74,10 +74,10 @@ export default {
   addedToQueue: {
     en: 'Added to unstake queue',
     ru: 'Добавлено в очередь на Анстейк',
-    fr: 'Ajouté à la file d\'attente d\'unstake',
+    fr: 'Ajouté à la file de déstaking',
     es: 'Agregado a la cola de unstake',
     pt: 'Adicionado à fila de unstake',
-    de: 'Zur Unstake-Warteschlange hinzugefügt',
+    de: 'Zur Unstake-Queue hinzugefügt',
     zh: '已添加到解除质押队列',
   },
 }

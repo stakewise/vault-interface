@@ -1,8 +1,7 @@
 import { Network, StakeWiseSDK } from 'sdk'
-import cookie from 'helpers/cookie'
-import * as constants from 'helpers/constants'
 
 import getUrls from './getUrls'
+import checkIsE2E from '../checkIsE2E'
 
 
 type Input = {
@@ -26,9 +25,7 @@ const getSDK = ({ chainId, library }: Input) => {
       sdkList[chainId] = sdk
     }
 
-    const isTestsEnabled = cookie.get(constants.cookieNames.e2e)
-
-    if (isTestsEnabled && typeof window !== 'undefined') {
+    if (checkIsE2E() && typeof window !== 'undefined') {
       window.e2e = {
         ...window.e2e,
         sdk,

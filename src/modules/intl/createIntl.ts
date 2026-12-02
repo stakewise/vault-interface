@@ -3,7 +3,7 @@ import formatMessage from './formatMessage'
 
 type Input = {
   locale: Intl.LanguagesKeys
-  setLocale: (value: Intl.LanguagesKeys) => void
+  setLocale: Intl.Data['setLocale']
 }
 
 const createIntl = ({ locale, setLocale }: Input): Intl.Data => ({

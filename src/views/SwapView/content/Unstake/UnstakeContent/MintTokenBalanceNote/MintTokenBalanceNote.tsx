@@ -1,45 +1,80 @@
 import React from 'react'
-import { useStore } from 'hooks'
+import cx from 'classnames'
 import { useConfig } from 'config'
 import { methods } from 'helpers'
+import { useStore } from 'hooks'
 
-import { Note } from 'components'
+import { Text, Icon, Tooltip } from 'components'
+import { swapCtx } from 'views/SwapView/util'
 
 import messages from './messages'
 
 
+type MintTokenBalanceNoteProps = {
+  className?: string
+}
+
 const storeSelector = (store: Store) => ({
-  walletMintedShares: store.account.balances.mintToken,
-  mintedShares: store.vault.user.balances.mintToken.mintedShares,
+  stakedAssets: store.vault.user.balances.stakedAssets,
 })
 
-const MintTokenBalanceNote: React.FC = () => {
+const MintTokenBalanceNote: React.FC<MintTokenBalanceNoteProps> = (props) => {
+  const { className } = props
+
   const { sdk } = useConfig()
-  const { mintedShares, walletMintedShares } = useStore(storeSelector)
+  const { burn } = swapCtx.useData()
+  const { stakedAssets } = useStore(storeSelector)
 
-  const isInsufficientWalletBalance = mintedShares > walletMintedShares
-
-  if (!isInsufficientWalletBalance) {
+  if (!burn.fullUnstakeBurnAmount) {
     return null
   }
 
-  const diff = mintedShares - walletMintedShares
-
   const text = {
-    ...messages.note,
+    ...messages.text,
     values: {
-      diff: methods.formatTokenValue(diff),
+      staked: methods.formatTokenValue(stakedAssets),
+      depositToken: sdk.config.tokens.depositToken,
+    },
+  }
+
+  const link = {
+    ...messages.link,
+    values: {
       mintToken: sdk.config.tokens.mintToken,
+      minted: methods.formatTokenValue(burn.fullUnstakeBurnAmount),
+    },
+  }
+
+  const tooltip = {
+    ...messages.tooltip,
+    values: {
+      mintToken: sdk.config.tokens.mintToken,
+      depositToken: sdk.config.tokens.depositToken,
     },
   }
 
   return (
-    <Note
-      className="mt-24"
-      text={text}
-      type="warning"
-      center
-    />
+    <div className={cx(className, 'flex justify-start items-center')}>
+      <Tooltip content={tooltip}>
+        <Icon
+          name="icon/info"
+          color="secondary"
+          size={16}
+        />
+      </Tooltip>
+      <Text
+        className="ml-8"
+        message={text}
+        color="secondary"
+        size="sm"
+      />
+      &nbsp;
+      <Text
+        message={link}
+        color="secondary"
+        size="sm"
+      />
+    </div>
   )
 }
 

@@ -77,6 +77,7 @@ const DropdownView: DropdownViewComponent = (props: DropdownViewProps) => {
       >
         <ListboxButton
           as="div"
+          role="button"
           onKeyDown={(event: React.KeyboardEvent<HTMLDivElement>) => {
             if (event.key === 'Enter') {
               // headlessui intercepts the event, so re-dispatch it as space to open the dropdown from the keyboard

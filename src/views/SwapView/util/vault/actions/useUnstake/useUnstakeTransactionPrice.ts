@@ -1,20 +1,26 @@
 import { useState, useCallback } from 'react'
 import { useStore, useAutoFetch } from 'hooks'
-import { constants } from 'helpers'
 import { useConfig } from 'config'
 
+
+type Input = {
+  assets: bigint
+  isBurnSelected: boolean
+}
 
 const storeSelector = (store: Store) => ({
   vaultAddress: store.vault.base.data.vaultAddress,
 })
 
-const useUnstakeTransactionPrice = () => {
+const useUnstakeTransactionPrice = (values: Input) => {
+  const { assets, isBurnSelected } = values
+
   const { vaultAddress } = useStore(storeSelector)
 
   const { signSDK, address, isReadOnlyMode } = useConfig()
   const [ transactionPrice, setTransactionPrice ] = useState(0n)
 
-  const isSkipFetch = !address || !vaultAddress || isReadOnlyMode
+  const isSkipFetch = !address || !vaultAddress || isReadOnlyMode || !assets
 
   const fetchTransactionPrice = useCallback(async () => {
     if (isSkipFetch) {
@@ -22,18 +28,22 @@ const useUnstakeTransactionPrice = () => {
     }
 
     try {
-      const gas = await signSDK.vault.withdraw.estimateGas({
-        assets: constants.blockchain.minimalAmount,
+      const params = {
+        assets,
         userAddress: address,
         vaultAddress,
-      })
+      }
+
+      const gas = isBurnSelected
+        ? await signSDK.vault.burnAndWithdraw.estimateGas(params)
+        : await signSDK.vault.withdraw.estimateGas(params)
 
       setTransactionPrice(gas)
     }
     catch {
       setTransactionPrice(0n)
     }
-  }, [ signSDK, address, vaultAddress, isSkipFetch ])
+  }, [ signSDK, assets, address, vaultAddress, isBurnSelected, isSkipFetch ])
 
   useAutoFetch({
     action: fetchTransactionPrice,

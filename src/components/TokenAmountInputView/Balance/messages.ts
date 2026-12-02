@@ -2,7 +2,7 @@ export default {
   balance: {
     en: 'Balance: {balance}',
     ru: 'Баланс: {balance}',
-    fr: 'Solde : {balance}',
+    fr: 'Solde\u00a0: {balance}',
     es: 'Saldo: {balance}',
     pt: 'Saldo: {balance}',
     de: 'Guthaben: {balance}',

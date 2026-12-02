@@ -281,6 +281,68 @@ describe('module:intl/formatMessage', () => {
 
   })
 
+  describe('with id and dictionary', () => {
+
+    const message = { id: 'a1b2c3d4', en: 'Hello, {username}' }
+
+    const setDictionaries = (dictionaries: Intl.Dictionaries) => Object.assign(globalThis, { __swIntl: dictionaries })
+
+    beforeEach(() => {
+      Object.assign(globalThis, { IS_PROD: false })
+      jest.mocked(console.error).mockClear()
+    })
+
+    afterEach(() => {
+      Object.assign(globalThis, { __swIntl: undefined })
+    })
+
+    it('takes the value from the dictionary', () => {
+      setDictionaries({ ru: { a1b2c3d4: 'Привет, {username}' } })
+
+      expect(_formatMessage('ru', message, { username: 'Mike' })).toEqual('Привет, Mike')
+      expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('prefers the value of the message over the dictionary', () => {
+      setDictionaries({ ru: { a1b2c3d4: 'Привет из словаря' } })
+
+      expect(_formatMessage('ru', { ...message, ru: 'Привет из сообщения' })).toEqual('Привет из сообщения')
+    })
+
+    it('uses English for English locale without a dictionary', () => {
+      expect(_formatMessage('en', message, { username: 'Mike' })).toEqual('Hello, Mike')
+      expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('falls back to English without an error when the dictionary is not loaded', () => {
+      expect(_formatMessage('ru', message, { username: 'Mike' })).toEqual('Hello, Mike')
+      expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('falls back to English with an error when the dictionary has no such id', () => {
+      setDictionaries({ ru: { ffffffff: 'Другое' } })
+
+      expect(_formatMessage('ru', message, { username: 'Mike' })).toEqual('Hello, Mike')
+      expect(console.error).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not log the missed id in production', () => {
+      Object.assign(globalThis, { IS_PROD: true })
+      setDictionaries({ ru: { ffffffff: 'Другое' } })
+
+      expect(_formatMessage('ru', message)).toEqual('Hello, {username}')
+      expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('logs a missed locale for a message without id', () => {
+      setDictionaries({ ru: { a1b2c3d4: 'Привет' } })
+
+      expect(_formatMessage('ru', { en: 'Hello' })).toEqual('Hello')
+      expect(console.error).toHaveBeenCalledTimes(1)
+    })
+
+  })
+
   // Mixed variables ---------------------------------- /
 
   describe('with mixed variables', () => {

@@ -23,7 +23,7 @@ export default {
     fr: 'Échoué',
     es: 'Fallido',
     pt: 'Falhou',
-    de: 'Fehlgeschlagen',
+    de: 'Fehler',
     zh: '失败',
   },
   processing: {

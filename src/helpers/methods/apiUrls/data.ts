@@ -7,8 +7,8 @@ const apiUrls = {
   [Network.Gnosis]: {
     backend: configs[Network.Gnosis].api.backend,
     web3: [
-      'https://rpc.gnosis.gateway.fm',
-      'https://rpc.gnosischain.com',
+      process.env.NEXT_PUBLIC_GNOSIS_NETWORK_URL || 'https://rpc.gnosis.gateway.fm',
+      process.env.NEXT_PUBLIC_GNOSIS_FALLBACK_URL || 'https://rpc.gnosischain.com',
     ],
     subgraph: IS_PROD
       ? (process.env.NEXT_PUBLIC_GNOSIS_SUBGRAPH_URL as string || configs[Network.Gnosis].api.subgraph)
@@ -29,7 +29,10 @@ const apiUrls = {
   },
   [Network.Hoodi]: {
     backend: configs[Network.Hoodi].api.backend,
-    web3: 'https://eth-hoodi.stakewise.io',
+    web3: [
+      process.env.NEXT_PUBLIC_HOODI_NETWORK_URL || 'https://eth-hoodi.stakewise.io',
+      process.env.NEXT_PUBLIC_HOODI_FALLBACK_URL || '',
+    ].filter(Boolean),
     subgraph: IS_PROD
       ? configs[Network.Hoodi].api.subgraph
       : `https://graphs.stakewise.io/hoodi/subgraphs/name/stakewise/${defaultType}`,

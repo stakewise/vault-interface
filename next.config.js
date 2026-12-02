@@ -2,6 +2,9 @@ const path = require('path')
 const webpack = require('webpack')
 const TerserPlugin = require('terser-webpack-plugin')
 const CircularDependencyPlugin = require('circular-dependency-plugin')
+const dictionaries = require('./scripts/i18n/plugin')
+const { checkIsMessagesFile } = require('./scripts/i18n/roots')
+const { getDictionaryUrls } = require('./scripts/i18n/dictionaries')
 
 
 const mainRPC = process.env.NEXT_PUBLIC_MAINNET_NETWORK_URL
@@ -13,6 +16,9 @@ console.log('Main RPC:', mainRPC)
 console.log('Fallback RPC:', fallbackRPC)
 console.log('This is production build:', isProduction ? 'YES' : 'NO')
 console.log('---------------------------------------------------------------------------')
+
+const contentSecurityPolicy = (process.env.NEXT_PUBLIC_CONTENT_SECURITY_POLICY || '').trim()
+const extraFrameAncestors = contentSecurityPolicy ? ` ${contentSecurityPolicy}` : ''
 
 /**
  * @type {import('next').NextConfig}
@@ -65,13 +71,19 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             // https://ethereum.stackexchange.com/questions/145491/getting-the-app-doesnt-support-safe-app-functionality
-            value: `frame-ancestors 'self' ${process.env.NEXT_PUBLIC_CONTENT_SECURITY_POLICY};`,
+            value: `frame-ancestors 'self'${extraFrameAncestors};`,
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000',
           },
         ],
       },
     ]
   },
-  webpack: (config) => {
+  webpack: (config, ctx) => {
+    const isMessagesSplitBuild = !ctx.dev
+
     config.resolve = {
       ...config.resolve,
       fallback: {
@@ -88,8 +100,10 @@ const nextConfig = {
     config.plugins.push(
       new webpack.DefinePlugin({
         'IS_PROD': isProduction,
+        'IS_E2E_ALLOWED': process.env.E2E_ALLOWED === 'true' || process.env.NODE_ENV === 'development',
         // Technical variable
         'IS_LIGHTWEIGHT_MODE': false,
+        'DICTIONARY_URLS': JSON.stringify(isMessagesSplitBuild ? getDictionaryUrls() : {}),
         // Creates a unique identifier where this variable is used in code
         'UNIQUE_FILE_ID': webpack.DefinePlugin.runtimeValue(
           (compiler) => {
@@ -103,6 +117,19 @@ const nextConfig = {
         resource.request = resource.request.replace(/(.*\.graphql)$/m, '$1.ts')
       })
     )
+
+    if (isMessagesSplitBuild && !ctx.isServer) {
+      config.plugins.push(dictionaries)
+      config.module.rules.push({
+        test: checkIsMessagesFile,
+        enforce: 'pre',
+        use: [
+          {
+            loader: require.resolve('./scripts/i18n/loader'),
+          },
+        ],
+      })
+    }
 
     const prefix = config.assetPrefix || ''
     const basePath = config.basePath || ''

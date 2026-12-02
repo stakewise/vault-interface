@@ -1,52 +1,41 @@
 import { useMemo } from 'react'
-import { useStore } from 'hooks'
-import forms from 'modules/forms'
 import { useConfig } from 'config'
 import { commonMessages, methods } from 'helpers'
 
 import type { LogoName } from 'components'
 
-import type { Input } from './types'
+import type { ActionType } from './usePositionPreview'
 
 
-const storeSelector = (store: Store) => ({
-  stakedAssets: store.vault.user.balances.stakedAssets,
-})
+type Input = {
+  type: ActionType
+  prevAssets: bigint
+  nextAssets: bigint | null
+}
 
-const useAssets = ({ field, type, depositAmount }: Input) => {
+const useAssets = ({ type, prevAssets, nextAssets }: Input) => {
   const { sdk } = useConfig()
-  const { value: fieldValue, error } = forms.useFieldValue(field)
-  const { stakedAssets } = useStore(storeSelector)
 
-  const value = depositAmount || fieldValue
   const depositToken = sdk.config.tokens.depositToken
 
   return useMemo(() => {
     if (type === 'stake' || type === 'unstake') {
-      const isValid = Number(value) && typeof value === 'bigint' && !error
+      const prev = methods.formatTokenValue(prevAssets)
 
-      const prev = methods.formatTokenValue(stakedAssets)
-
-      let next = ''
-
-      if (isValid) {
-        if (type === 'stake') {
-          next = methods.formatTokenValue(stakedAssets + value)
+      const amounts = nextAssets === null
+        ? { value: prev }
+        : {
+          values: {
+            prev,
+            next: methods.formatTokenValue(nextAssets),
+          },
         }
-
-        if (type === 'unstake') {
-          next = methods.formatTokenValue(stakedAssets - value)
-        }
-      }
 
       const result = {
+        ...amounts,
         text: {
           ...commonMessages.staked,
           values: { depositToken },
-        },
-        values: {
-          prev,
-          next,
         },
         logo: `token/${depositToken}` as LogoName,
         dataTestId: 'table-asset',
@@ -56,7 +45,7 @@ const useAssets = ({ field, type, depositAmount }: Input) => {
     }
 
     return null
-  }, [ value, error, type, depositToken, stakedAssets ])
+  }, [ type, depositToken, prevAssets, nextAssets ])
 }
 
 

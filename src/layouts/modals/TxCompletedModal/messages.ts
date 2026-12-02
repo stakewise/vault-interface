@@ -10,11 +10,11 @@ export default {
   },
   tryAgain: {
     en: 'Try again',
-    ru: 'Попробовать еще раз',
+    ru: 'Повторить',
     fr: 'Réessayer',
-    es: 'Inténtalo de nuevo',
+    es: 'Reintentar',
     pt: 'Tente novamente',
-    de: 'Versuchen Sie es erneut',
+    de: 'Erneut versuchen',
     zh: '再试一次',
   },
 }

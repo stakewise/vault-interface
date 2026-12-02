@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { constants } from 'helpers'
+import { constants, commonMessages } from 'helpers'
 import { useActions, useStore } from 'hooks'
 import intl from 'modules/intl'
+import notifications from 'modules/notifications'
 import { localStorage } from 'sdk'
 import theme, { ThemeValue, ThemeColor } from 'modules/theme'
 
@@ -52,8 +53,18 @@ const useAppConfig = () => {
     localStorage.setItem(constants.localStorageNames.currency, value)
   }, [ actions ])
 
-  const handleChangeLanguage = useCallback((language: Intl.LanguagesKeys) => {
-    translations.setLocale(language)
+  const handleChangeLanguage = useCallback(async (language: Intl.LanguagesKeys) => {
+    try {
+      await translations.setLocale(language)
+    }
+    catch (error) {
+      console.error(error)
+
+      notifications.open({
+        type: 'error',
+        text: commonMessages.notification.somethingWentWrong,
+      })
+    }
   }, [ translations ])
 
   const themeOptions = useMemo<OptionsType[]>(() => [

@@ -1,9 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import addresses from 'helpers/contracts/addresses'
-import notifications from 'modules/notifications'
-import { useStore, useActions, swapHooks } from 'hooks'
+import { useStore, useActions, swapHooks, useTxErrorNotification } from 'hooks'
 import { StakeStep } from 'helpers/enums'
-import { commonMessages } from 'helpers'
 import { useConfig } from 'config'
 
 import { vaultHooks } from 'views/SwapView/util'
@@ -36,6 +34,7 @@ const useStakeSubmit = (values: Input) => {
   const { field, swapTokens, swap, cancelSwap, fetchAllUserData } = values
 
   const actions = useActions()
+  const notifyError = useTxErrorNotification()
   const { vaultAddress } = useStore(storeSelector)
   const { sdk, address, chainId, isGnosis } = useConfig()
   const [ isSubmitting, setSubmitting ] = useState(false)
@@ -102,12 +101,7 @@ const useStakeSubmit = (values: Input) => {
     catch (error: any) {
       actions.ui.resetBottomLoader()
 
-      console.error('Deposit send transaction error', error)
-
-      notifications.open({
-        type: error.isCancel ? 'info' : 'error',
-        text: error.isCancel ? commonMessages.notification.cancelled : commonMessages.notification.failed,
-      })
+      notifyError(error)
     }
     finally {
       field.reset()
@@ -124,6 +118,7 @@ const useStakeSubmit = (values: Input) => {
     vaultAddress,
     swap,
     stake,
+    notifyError,
   ])
 
   const submit = useCallback(() => {

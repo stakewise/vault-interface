@@ -22,7 +22,10 @@ const Href: React.FC<HrefProps> = (props) => {
   const { children, className, to, ref, targetBlank, dataTestId, ariaLabel, nofollow = true, onClick, ...otherProps } = props
 
   const htmlAttrs = methods.getGlobalHtmlAttrs(otherProps)
-  const isInternal = to && !/^(http|mailto)/.test(to)
+
+  const isSafeLink = !to || /^(https?:\/\/|mailto:|\/(?![/\\\s])|#|\?)/i.test(to)
+  const href = isSafeLink ? to : undefined
+  const isInternal = href && !/^(https?:|mailto:)/i.test(href)
 
   const componentRef = useRef<HTMLAnchorElement>(null)
   const _ref = (ref || componentRef) as RefObject<HTMLAnchorElement>
@@ -58,7 +61,7 @@ const Href: React.FC<HrefProps> = (props) => {
         aria-label={_ariaLabel}
         target={targetBlank ? '_blank' : undefined}
         ref={_ref}
-        href={to}
+        href={href}
         passHref
         onClick={onClick}
         {...htmlAttrs}
@@ -74,7 +77,7 @@ const Href: React.FC<HrefProps> = (props) => {
       // @ts-ignore
       ref={_ref}
       className={className}
-      href={to}
+      href={href}
       target={isTargetBlank ? '_blank' : undefined}
       onClick={onClick}
       aria-label={_ariaLabel}

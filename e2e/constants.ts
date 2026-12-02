@@ -26,13 +26,19 @@ export const walletTitles = {
 } as const
 
 export const addresses = {
-  withGNO: '0xb5afcEbCA5C1A55E149b4DDF02B9681541Dd29D6',
   genesisAdmin: '0x6Da6B1EfCCb7216078B9004535941b71EeD30b0F',
 }
 
 export const genesisAddress = {
   mainnet: '0xac0f906e433d58fa868f936e8a43230473652885',
   gnosis: '0x4b4406ed8659d03423490d8b62a1639206da0a7a',
+}
+
+export const tokens = {
+  gnosis: {
+    mintToken: '0xF490c80aAE5f2616d3e3BDa2483E30C4CB21d1A0',
+    depositToken: '0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb',
+  },
 }
 
 export const feeRecipient = '0x16c1dc6d901abed2bac1aece138800e45d762e50'

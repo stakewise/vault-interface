@@ -22,6 +22,7 @@ const BottomLoader: React.FC = (): React.ReactPortal | null => {
 
   useEffect(() => {
     if (bottomLoader?.content) {
+      loaderRef.current?.classList.remove(s.closed)
       setData(bottomLoader)
 
       return
@@ -29,7 +30,10 @@ const BottomLoader: React.FC = (): React.ReactPortal | null => {
 
     if (loaderRef.current) {
       loaderRef.current.classList.add(s.closed)
-      setTimeout(() => setData(null), 300) // For animation
+
+      const timeout = setTimeout(() => setData(null), 300) // For animation
+
+      return () => clearTimeout(timeout)
     }
     else {
       setData(null)

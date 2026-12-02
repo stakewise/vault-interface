@@ -24,6 +24,6 @@ export default {
     es: 'Intercambiar',
     pt: 'Trocar',
     de: 'Tauschen',
-    zh: '交换',
+    zh: '兑换',
   },
 }

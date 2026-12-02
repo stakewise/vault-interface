@@ -7,6 +7,7 @@ import useStake from './useStake'
 import useBoost from './useBoost'
 import useUserApy from './useUserApy'
 import useMintToken from './useMintToken'
+import usePositionData from './usePositionData'
 import useMaxWithdrawAssets from './useMaxWithdrawAssets'
 
 import messages from './messages'
@@ -25,6 +26,7 @@ const useBalances = (vaultAddress: string) => {
   const fetchBoost = useBoost()
   const fetchUserApy = useUserApy()
   const fetchMintToken = useMintToken()
+  const fetchPositionData = usePositionData()
   const fetchWithdraw = useMaxWithdrawAssets()
 
   const { isVaultFetching } = useStore(storeSelector)
@@ -46,11 +48,12 @@ const useBalances = (vaultAddress: string) => {
           vaultAddress,
         }
 
-        const [ stake, boost, userAPY, maxWithdrawAssets, mintToken ] = await Promise.all([
+        const [ stake, boost, userAPY, maxWithdrawAssets, positionData, mintToken ] = await Promise.all([
           fetchStake(params),
           fetchBoost(params),
           fetchUserApy(params),
           fetchWithdraw(params),
+          fetchPositionData(params),
           fetchMintToken(params),
         ])
 
@@ -74,6 +77,7 @@ const useBalances = (vaultAddress: string) => {
           stakedAssets,
           totalEarnedAssets,
           maxWithdrawAssets,
+          positionData,
           totalRewardingAssets,
           totalBoostEarnedAssets,
           totalStakeEarnedAssets,
@@ -106,6 +110,7 @@ const useBalances = (vaultAddress: string) => {
     fetchUserApy,
     fetchWithdraw,
     fetchMintToken,
+    fetchPositionData,
   ])
 
   const resetBalances = useCallback(() => {

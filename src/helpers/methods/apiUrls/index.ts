@@ -6,7 +6,7 @@ import data from './data'
 
 
 const getWeb3Url = (network: Network) => {
-  const e2eRpc = getRpcForE2E()
+  const e2eRpc = getRpcForE2E(network)
 
   return e2eRpc || data[network].web3
 }

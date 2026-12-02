@@ -2,10 +2,12 @@ import { useMemo } from 'react'
 import { useConfig } from 'config'
 import { formatEther } from 'ethers'
 import { useFiatValues, useStore } from 'hooks'
-import { commonMessages, methods } from 'helpers'
+import { commonMessages, methods, getters } from 'helpers'
 
-import { swapCtx, vaultHooks } from 'views/SwapView/util'
+import { swapCtx, vaultHooks, getApyValue } from 'views/SwapView/util'
 import { TableProps } from 'views/SwapView/common'
+
+import useBurnShares from './useBurnShares'
 
 import messages from './messages'
 
@@ -15,6 +17,8 @@ type Output = TableProps['options']
 const storeSelector = (store: Store) => ({
   userApy: store.vault.user.balances.userAPY,
   vaultVersion: store.vault.base.data.versions.version,
+  stakedAssets: store.vault.user.balances.stakedAssets,
+  boostedShares: store.vault.user.balances.boost.shares,
   isV2Version: store.vault.base.data.versions.isV2Version,
   isCollateralized: store.vault.base.data.isCollateralized,
 })
@@ -25,6 +29,8 @@ const useOptions = () => {
 
   const {
     userApy,
+    stakedAssets,
+    boostedShares,
     isV2Version,
     vaultVersion,
     isCollateralized,
@@ -32,8 +38,10 @@ const useOptions = () => {
 
   const [ queueDays, queueDaysTooltip ] = vaultHooks.helpers.useQueueDays()
 
-  const { newAPY, isApyHidden, isFetching: isApyFetching } = vaultHooks.helpers.useAPY({
-    type: 'unstake',
+  const positionType = unstake.isBurnSelected ? 'unstakeAssets' : 'unstake'
+
+  const { newAPY, prevAssets, nextAssets, isFetching: isApyFetching } = vaultHooks.helpers.usePositionPreview({
+    type: positionType,
     field: unstake.field,
   })
 
@@ -46,8 +54,14 @@ const useOptions = () => {
   })
 
   const assets = vaultHooks.helpers.useAssets({
-    field: unstake.field,
     type: 'unstake',
+    prevAssets,
+    nextAssets,
+  })
+
+  const burnShares = useBurnShares({
+    field: unstake.field,
+    isBurnSelected: unstake.isBurnSelected,
   })
 
   const noteMessage = useMemo(() => {
@@ -62,6 +76,9 @@ const useOptions = () => {
       },
     }
   }, [ isV2Version, queueDays, sdk ])
+
+  const isDustStake = getters.isDustStake({ stakedAssets, boostedShares })
+  const baseApy = isDustStake ? 0 : userApy
 
   const isImmediateInGnosis = isGnosis && vaultVersion >= 3 && !isCollateralized
   const isImmediateInEthereum = !isV2Version && isEthereum && !isCollateralized
@@ -101,6 +118,15 @@ const useOptions = () => {
       items.push(assets)
     }
 
+    if (unstake.isBurnSelected && burnShares > 0n) {
+      items.push({
+        text: messages.youBurn,
+        value: methods.formatTokenValue(burnShares),
+        logo: `token/${sdk.config.tokens.mintToken}`,
+        dataTestId: 'table-burn-shares',
+      })
+    }
+
     if (address && !isReadOnlyMode) {
       items.push({
         text: commonMessages.transaction.networkCost,
@@ -117,33 +143,29 @@ const useOptions = () => {
       } as TableProps['options'][number])
     }
 
-    if (!isApyHidden) {
-      items.unshift({
-        values: {
-          prev: methods.formatApy(userApy),
-          next: methods.formatApy(newAPY),
-        },
-        text: commonMessages.apy,
-        isFetching: isApyFetching,
-        dataTestId: 'table-apy',
-      })
-    }
+    items.unshift({
+      ...getApyValue({ currentApy: baseApy, nextApy: newAPY }),
+      text: commonMessages.apy,
+      isFetching: isApyFetching,
+      dataTestId: 'table-apy',
+    })
 
     return items
   }, [
     address,
     assets,
+    burnShares,
     fiatGas,
     isApyFetching,
-    isApyHidden,
     isImmediate,
     isReadOnlyMode,
+    queueDays,
     queueDaysTooltip,
     newAPY,
+    baseApy,
     noteMessage,
     sdk,
     unstake,
-    userApy,
   ])
 }
 

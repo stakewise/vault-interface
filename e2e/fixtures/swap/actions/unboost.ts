@@ -14,9 +14,9 @@ type Input = {
 
 export type Unboost = (values?: Input) => Promise<void>
 
-type Wrapper = E2E.FixtureMethod<Unboost, 'page' | 'transactions' | 'api'>
+type Wrapper = E2E.FixtureMethod<Unboost, 'page' | 'transactions' | 'api' | 'graphql'>
 
-export const createUnboost: Wrapper = ({ transactions, api, page }) => (
+export const createUnboost: Wrapper = ({ transactions, api, graphql, page }) => (
   async (values?: Input) => {
     const { percent, withUpgrade = true, shares, rewards } = values || {}
 
@@ -28,9 +28,9 @@ export const createUnboost: Wrapper = ({ transactions, api, page }) => (
 
     await input.fill(percent)
 
-    await submit()
-
     const unrouteEstimateGas = await api.mockEstimateGas()
+
+    await submit()
 
     if (withUpgrade) {
       await transactions.checkTransactionsFlow({
@@ -38,7 +38,11 @@ export const createUnboost: Wrapper = ({ transactions, api, page }) => (
         availableSteps: [ 'upgrade', 'unboost' ],
         checkNotifications: false,
       })
+
+      await transactions.checkTransaction({ withBottomLoader: true })
     }
+
+    await graphql.mockTransaction()
 
     const exitingShares = Number(shares) * (Number(percent) / 100)
 

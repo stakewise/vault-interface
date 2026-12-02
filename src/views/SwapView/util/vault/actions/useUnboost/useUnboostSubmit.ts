@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useConfig } from 'config'
 import { UnboostStep } from 'helpers/enums'
-import notifications from 'modules/notifications'
 import { commonMessages, modifiers } from 'helpers'
-import { useStore, useActions, useBalances, useSubgraphUpdate } from 'hooks'
+import { useStore, useActions, useBalances, useSubgraphUpdate, useTxErrorNotification } from 'hooks'
 
 import { Transactions } from 'components'
 import type { StepsData, SetTransaction } from 'components'
@@ -62,6 +61,7 @@ const useUnboostSubmit = (values: Input) => {
   const { percentField, fetchAllUserData } = values
 
   const actions = useActions()
+  const notifyError = useTxErrorNotification()
   const { signSDK, address, chainId, cancelOnChange } = useConfig()
   const { refetchMintTokenBalance, refetchNativeTokenBalance } = useBalances()
 
@@ -146,10 +146,8 @@ const useUnboostSubmit = (values: Input) => {
         vaultAddress,
         leverageStrategyData,
       }),
-      confirm: (values) => {
-        hash = values.hash
-
-        return subgraphUpdate(values)
+      confirm: async (values) => {
+        hash = await subgraphUpdate(values)
       },
       setTransaction,
     })
@@ -243,12 +241,7 @@ const useUnboostSubmit = (values: Input) => {
     catch (error: any) {
       actions.ui.resetBottomLoader()
 
-      console.error('Unboost: submit failed', error as Error)
-
-      notifications.open({
-        type: error.isCancel ? 'info' : 'error',
-        text: error.isCancel ? commonMessages.notification.cancelled : commonMessages.notification.failed,
-      })
+      notifyError(error)
 
       return Promise.reject(error)
     }
@@ -264,6 +257,7 @@ const useUnboostSubmit = (values: Input) => {
     leverageStrategyData,
     upgrade,
     unboost,
+    notifyError,
     refetchData,
     handleSuccess,
   ])

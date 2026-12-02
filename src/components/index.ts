@@ -112,6 +112,12 @@ export type { ScrollableContainerProps } from './ScrollableContainer/ScrollableC
 export { default as Select } from './Select/Select'
 export type { SelectProps } from './Select/Select'
 
+export { default as Switch } from './Switch/Switch'
+export type { SwitchProps } from './Switch/Switch'
+
+export { default as SwitchField } from './SwitchField/SwitchField'
+export type { SwitchFieldProps } from './SwitchField/SwitchField'
+
 export { default as Tabs } from './Tabs/Tabs'
 export type { TabsProps } from './Tabs/Tabs'
 

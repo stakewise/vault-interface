@@ -1,6 +1,7 @@
 import { createConnect, Connect } from './connect'
 import { createDisconnect, Disconnect } from './disconnect'
 import { createSetBalance, SetBalance } from './setBalance'
+import { createTransferOut, TransferOut } from './transferOut'
 import { createSetEthBalance, SetEthBalance } from './setEthBalance'
 import { createBalance } from './helpers'
 import { createMonitorAddress, MonitorAddress } from './monitorAddress'
@@ -18,6 +19,7 @@ export type WalletFixture = {
   connect: Connect
   disconnect: Disconnect
   setBalance: SetBalance
+  transferOut: TransferOut
   setEthBalance: SetEthBalance
   monitorAddress: MonitorAddress
   checkWalletList: CheckWalletList
@@ -53,6 +55,7 @@ const wallet: E2E.Fixture<WalletFixture> = async ({ page, helpers, element, grap
     connectWithBalance: createConnectWithBalance({ page, helpers, setBalance }),
     setEthBalance,
     setBalance,
+    transferOut: createTransferOut({ state }),
   })
 }
 

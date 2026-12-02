@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Action, openTxCompletedModal } from 'layouts/modals/TxCompletedModal/TxCompletedModal'
-import { useStore, useActions, useBalances, useSubgraphUpdate } from 'hooks'
-import notifications from 'modules/notifications'
-import { commonMessages } from 'helpers'
+import type { TokenData } from 'layouts/modals/TxCompletedModal/TxCompletedModal'
+import { useStore, useActions, useBalances, useSubgraphUpdate, useTxErrorNotification } from 'hooks'
+import { commonMessages, constants, envFlags } from 'helpers'
 import { useConfig } from 'config'
 
 import vaultHooks from '../index'
@@ -18,13 +18,13 @@ const storeSelector = (store: Store) => ({
   isUnboostQueueFetching: store.vault.user.unboostQueue.isFetching,
 })
 
-const isEnvClaimUnboostQueueDisabled = Boolean(process.env.NEXT_PUBLIC_DISABLE_UNBOOST_QUEUE)
 
 const useClaimUnboostQueue = (values: Input) => {
   const { fetchAllUserData } = values
 
   const actions = useActions()
   const subgraphUpdate = useSubgraphUpdate()
+  const notifyError = useTxErrorNotification()
   const { signSDK, chainId, address, isReadOnlyMode, cancelOnChange } = useConfig()
   const { unboostQueue, vaultAddress, isUnboostQueueFetching } = useStore(storeSelector)
 
@@ -63,38 +63,36 @@ const useClaimUnboostQueue = (values: Input) => {
         })
 
         if (hash) {
-          await subgraphUpdate({ hash })
+          const confirmedHash = await subgraphUpdate({ hash })
           await onSuccess()
 
           setSubmitting(false)
 
-          const tokens = [
+          const tokens: TokenData[] = [
             {
               token: signSDK.config.tokens.mintToken,
               action: Action.Receive,
               value: unboostQueue.exitingShares,
             },
-            {
+          ]
+
+          if (unboostQueue.exitingAssets > constants.blockchain.minimalAmount) {
+            tokens.push({
               token: signSDK.config.tokens.depositToken,
               action: Action.Receive,
               value: unboostQueue.exitingAssets,
-            },
-          ]
+            })
+          }
 
-          openTxCompletedModal({ tokens, hash })
+          openTxCompletedModal({ tokens, hash: confirmedHash })
         }
       }
       catch (error: any) {
         actions.ui.resetBottomLoader()
 
-        console.error('Claim unboost queue error', error as Error)
-
         setSubmitting(false)
 
-        notifications.open({
-          type: 'error',
-          text: commonMessages.notification.failed,
-        })
+        notifyError(error)
       }
     }
   }, [
@@ -105,6 +103,7 @@ const useClaimUnboostQueue = (values: Input) => {
     vaultAddress,
     unboostQueue,
     cancelOnChange,
+    notifyError,
     subgraphUpdate,
     fetchAllUserData,
     refetchMintTokenBalance,
@@ -116,7 +115,7 @@ const useClaimUnboostQueue = (values: Input) => {
     !address
     || isReadOnlyMode
     || !unboostQueue.isClaimable
-    || isEnvClaimUnboostQueueDisabled
+    || envFlags.isUnboostQueueDisabled
   )
 
   const isClaimUnboostQueueLoading = isSubmitting || isUnboostQueueFetching

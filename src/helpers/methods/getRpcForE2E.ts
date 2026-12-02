@@ -1,15 +1,26 @@
-import cookie from 'helpers/cookie'
-import * as constants from 'helpers/constants'
+import { Network } from 'sdk'
+
+import checkIsE2E from './checkIsE2E'
 
 
-const getRpcForE2E = () => {
+const getRpcForE2E = (network?: Network) => {
   if (typeof window === 'undefined') {
     return null
   }
 
-  const e2eCookieValue = cookie.get(constants.cookieNames.e2e)
+  const isE2E = checkIsE2E()
 
-  return e2eCookieValue ? 'http://localhost:8545' : null
+  if (isE2E) {
+    if (network === Network.Gnosis) {
+      return 'https://gnosis-rpc.publicnode.com'
+    }
+
+    if (network === Network.Mainnet) {
+      return 'http://localhost:8545'
+    }
+  }
+
+  return null
 }
 
 

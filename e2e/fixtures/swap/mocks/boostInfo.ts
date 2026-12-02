@@ -17,7 +17,16 @@ export const createBoostInfo: Wrapper = ({ graphql, vault }) => (
         aave: {
           osTokenTotalSupplied: '0',
           osTokenSupplyCap: String(constants.maxUint256),
+          leverageMaxBorrowLtvPercent: '929999998000000000',
         },
+        vaults: [
+          {
+            osTokenConfig: {
+              ltvPercent: '999900000000000000',
+              leverageMaxMintLtvPercent: '995000000000000000',
+            },
+          },
+        ],
       },
     })
   }

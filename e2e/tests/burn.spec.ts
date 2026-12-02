@@ -28,8 +28,9 @@ test('Max burn', async ({ swap, wallet }) => {
   expect(value).toEqual(shares)
 })
 
-test('Burn info', async ({ wallet, swap, user, helpers }) => {
+test('Burn info', async ({ wallet, swap, user, vault, helpers }) => {
   const userAPY = 5
+  const nextAPY = 5.5
 
   await swap.openPage()
 
@@ -40,6 +41,11 @@ test('Burn info', async ({ wallet, swap, user, helpers }) => {
   const shares = await swap.setSdkTransactions({ deposit: '20', mint: '5' })
 
   await swap.tab('burn', true)
+
+  await vault.setPosition({
+    current: { apy: userAPY, assets: '20' },
+    next: { apy: nextAPY, assets: '20' },
+  })
 
   await swap.input.fill()
 
@@ -59,7 +65,7 @@ test('Burn info', async ({ wallet, swap, user, helpers }) => {
 
   expect(mintToken).toEqual('osETH')
   expect(parseFloat(apyPrev)).toEqual(userAPY)
-  expect(parseFloat(apyNext)).toBeLessThan(userAPY)
+  expect(parseFloat(apyNext)).toEqual(nextAPY)
   expect(parseFloat(sharesPrev)).toEqual(Number(helpers.formatTokenValue(shares || '')))
   expect(parseFloat(sharesNext)).toEqual(0)
 })

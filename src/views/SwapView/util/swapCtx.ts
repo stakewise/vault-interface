@@ -57,6 +57,7 @@ export const {
     stake.field.reset()
     boost.field.reset()
     unstake.field.reset()
+    unstake.resetExtraAction()
     unboost.percentField.reset()
   }, [])
 

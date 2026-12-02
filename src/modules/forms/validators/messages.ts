@@ -1,7 +1,7 @@
 export default {
   required: {
     en: 'This field is required',
-    ru: 'Это поле обязательно для заполнения',
+    ru: 'Обязательное поле',
     fr: 'Ce champ est requis',
     es: 'Este campo es obligatorio',
     pt: 'Este campo é obrigatório',
@@ -10,11 +10,11 @@ export default {
   },
   email: {
     en: 'Valid email address required',
-    ru: 'Требуется действительный адрес электронной почты',
+    ru: 'Нужен действительный email',
     fr: 'Une adresse e-mail valide est requise',
-    es: 'Se requiere una dirección de correo electrónico válida',
+    es: 'Email válido requerido',
     pt: 'É necessário um endereço de e-mail válido',
-    de: 'Eine gültige E-Mail-Adresse ist erforderlich',
+    de: 'Gültige E-Mail erforderlich',
     zh: '需要有效的电子邮件地址',
   },
   httpsUrl: {
@@ -82,7 +82,7 @@ export default {
   },
   invalidDate: {
     en: 'Must be a valid date',
-    ru: 'Должна быть действительная дата',
+    ru: 'Дата некорректна',
     fr: 'Doit être une date valide',
     es: 'Debe ser una fecha válida',
     pt: 'Deve ser uma data válida',
@@ -174,7 +174,7 @@ export default {
     en: 'Cannot be bigger than {maxDate}',
     ru: 'Не может быть больше чем {maxDate}',
     fr: 'Ne peut pas être postérieur à {maxDate}',
-    es: 'No puede ser posterior a {maxDate}',
+    es: 'No puede superar {maxDate}',
     pt: 'Não pode ser posterior a {maxDate}',
     de: 'Darf nicht größer als {maxDate} sein',
     zh: '不能大于 {maxDate}',

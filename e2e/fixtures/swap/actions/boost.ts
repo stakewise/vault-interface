@@ -10,9 +10,9 @@ type Input = {
 
 export type Boost = (values: Input) => Promise<void>
 
-type Wrapper = E2E.FixtureMethod<Boost, 'page' | 'transactions' | 'api'>
+type Wrapper = E2E.FixtureMethod<Boost, 'page' | 'transactions' | 'api' | 'graphql'>
 
-export const createBoost: Wrapper = ({ page, transactions, api }) => (
+export const createBoost: Wrapper = ({ page, transactions, api, graphql }) => (
   async (values: Input) => {
     const { amount, withUpgrade } = values
 
@@ -26,9 +26,9 @@ export const createBoost: Wrapper = ({ page, transactions, api }) => (
 
     const inputAmount = await input.value()
 
-    await submit()
-
     const unrouteEstimateGas = await api.mockEstimateGas()
+
+    await submit()
 
     const steps = [ 'permit', 'boost' ]
 
@@ -41,6 +41,8 @@ export const createBoost: Wrapper = ({ page, transactions, api }) => (
       availableSteps: steps,
       checkNotifications: false,
     })
+
+    await graphql.mockTransaction()
 
     await transactions.checkTxCompletedModal({
       action: 'boost',

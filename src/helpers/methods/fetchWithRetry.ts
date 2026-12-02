@@ -20,18 +20,15 @@ const fetchWithRetry = async <T = any>(url: string, options: RequestInit = {}, c
   const maxRetries = config.maxRetries || 3
   const delay = config.delay || 300
 
+  const isApi = /^\/api/.test(url)
+
+  const fetchOptions = isApi
+    ? { ...options, headers: { 'cache-control': 'no-store', ...options.headers } }
+    : options
+
   const retryFetch = async (attempt: number): Promise<any> => {
     try {
-      const isApi = /^\/api/.test(url)
-
-      if (isApi) {
-        options.headers = {
-          'cache-control': 'no-store',
-          ...options?.headers,
-        }
-      }
-
-      const response = await fetchFunction(url, options)
+      const response = await fetchFunction(url, fetchOptions)
 
       if (!response.ok && attempt < maxRetries) {
         await new Promise((r) => setTimeout(r, delay))

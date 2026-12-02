@@ -1,82 +1,87 @@
 import { useCallback, useEffect, useMemo } from 'react'
-import { useObjectState, useStore } from 'hooks'
+import { useObjectState, useStore, useLatestRequest } from 'hooks'
 import { constants, requests } from 'helpers'
 import { useConfig } from 'config'
 
+import useHasBoostBalance from './useHasBoostBalance'
+import getLeverageTotalLtv from './getLeverageTotalLtv'
 
-// TODO We'll be getting from our subgraph later.
-const borrowLtv = 930000000000000000n
 
 // Boost works with Aave, and it's called “reserve”. Reserve has a limit on the number of deposits,
 // we should check this limit as transactions will fall if the limit is reached
 // One reserve is used for all vaults that have boost logic.
 
 const storeSelector = (store: Store) => ({
-  ltvPercent: store.vault.base.data.osTokenConfig.ltvPercent,
-  hasMintBalance: store.vault.user.balances.mintToken.hasMintBalance,
+  vaultAddress: store.vault.base.data.vaultAddress,
 })
 
 const useBoostSupplyCapsCheck = () => {
   const { sdk, isGnosis } = useConfig()
+  const { vaultAddress } = useStore(storeSelector)
 
-  const { hasMintBalance, ltvPercent } = useStore(storeSelector)
+  const hasBoostBalance = useHasBoostBalance()
 
-  const skip = isGnosis || !hasMintBalance // ? hasMintBalance
+  const skip = isGnosis || !hasBoostBalance || !vaultAddress
 
-  const [ state, setState ] = useObjectState({
-    isFetching: !skip,
-    hasError: false,
+  const latestRequest = useLatestRequest()
+
+  const [ { totalLtv, supplyDiff, isFetching }, setState ] = useObjectState({
+    totalLtv: 0n,
     supplyDiff: 0n,
+    isFetching: !skip,
   })
 
   const fetchSupplyDiff = useCallback(async () => {
+    const isLatestRequest = latestRequest.start()
+
+    setState({ totalLtv: 0n, supplyDiff: 0n, isFetching: true })
+
     try {
-      const supplyDiff = await requests.fetchBoostSupplyCaps({
+      const supplyCaps = await requests.fetchBoostSupplyCaps({
         url: sdk.config.api.subgraph,
+        vaultAddress,
       })
 
-      if (supplyDiff === null) {
-        throw new Error('Fetch supply diff error: Failed to request data')
+      if (!supplyCaps) {
+        throw new Error('Invalid response from subgraph')
       }
 
+      if (!isLatestRequest()) {
+        return
+      }
+
+      const { availableSupply, borrowLtv, ltvPercent, leverageMaxMintLtvPercent } = supplyCaps
+
       setState({
-        supplyDiff,
+        supplyDiff: availableSupply,
+        totalLtv: getLeverageTotalLtv({ borrowLtv, ltvPercent, leverageMaxMintLtvPercent }),
         isFetching: false,
       })
     }
     catch (error) {
-      console.error('Fetch supply diff error', error as Error)
+      console.error('Fetch supply diff error', error)
 
-      setState({
-        isFetching: false,
-        hasError: true,
-      })
+      if (isLatestRequest()) {
+        setState({ isFetching: false })
+      }
     }
-  }, [ sdk, setState ])
+  }, [ sdk, vaultAddress, latestRequest, setState ])
+
+  const ownSupplyLtv = constants.blockchain.amount1 - totalLtv
 
   const checkSupplyCap = useCallback((value: bigint) => {
     if (!value) {
       return true
     }
 
-    if (state.isFetching) {
-      console.error('checkSupplyCap: Insufficient data for calculations')
-
+    if (isFetching || !totalLtv) {
       return true
     }
 
-    if (state.hasError) {
-      console.error('checkSupplyCap: Failed to request data from aave')
+    const totalSupplied = value * constants.blockchain.amount1 / ownSupplyLtv
 
-      return true
-    }
-
-    const amount1 = constants.blockchain.amount1
-    const totalLtv = BigInt(ltvPercent) * borrowLtv / amount1
-    const totalSupplied = value * amount1 / (amount1 - totalLtv)
-
-    return state.supplyDiff > totalSupplied
-  }, [ state, ltvPercent ])
+    return supplyDiff >= totalSupplied
+  }, [ ownSupplyLtv, totalLtv, supplyDiff, isFetching ])
 
   useEffect(() => {
     if (skip) {
@@ -88,8 +93,8 @@ const useBoostSupplyCapsCheck = () => {
 
   return useMemo(() => ({
     checkSupplyCap,
-    isFetching: state.isFetching,
-  }), [ state, checkSupplyCap ])
+    isFetching,
+  }), [ isFetching, checkSupplyCap ])
 }
 
 

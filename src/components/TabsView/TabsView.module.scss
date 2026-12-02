@@ -2,8 +2,8 @@
   position: absolute;
   bottom: 0;
   height: 2px;
+  transition: all 0.38s $ease-out-back;
   content: '';
-  @include basic-transition();
 }
 
 .borderFill {

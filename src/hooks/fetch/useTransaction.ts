@@ -1,36 +1,43 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import { useConfig } from 'config'
 
 import useActions from '../data/useActions'
 import waitForTransaction from './util/waitForTransaction'
+import type { OnSuccessOutput } from './util/waitForTransaction'
 
+
+type Input = {
+  hash: string
+  onSuccess?: (receiptHash: string) => Promise<OnSuccessOutput | void>
+}
 
 const useTransaction = () => {
   const actions = useActions()
-  const { networkId, readOnlyProvider, getBlockExplorerUrl } = useConfig()
+  const { readOnlyProvider, getBlockExplorerUrl } = useConfig()
 
-  const configNetworkIdRef = useRef(networkId)
-  configNetworkIdRef.current = networkId
-
-  return useCallback(async (hash: string) => {
+  return useCallback(async ({ hash, onSuccess }: Input) => {
     actions.ui.resetBottomLoader()
 
     if (!hash) {
-      return Promise.reject()
+      return Promise.reject(new Error('Empty transaction hash'))
     }
 
-    const blockExplorerUrl = getBlockExplorerUrl({ hash })
+    actions.ui.setBottomLoaderTransaction(getBlockExplorerUrl({ hash }))
 
-    actions.ui.setBottomLoaderTransaction(blockExplorerUrl)
+    try {
+      return await waitForTransaction({
+        hash,
+        provider: readOnlyProvider,
+        onSuccess: async (receiptHash) => {
+          actions.ui.setBottomLoaderTransaction(getBlockExplorerUrl({ hash: receiptHash }))
 
-    const isSuccess = await waitForTransaction({
-      hash,
-      provider: readOnlyProvider,
-    })
-
-    actions.ui.resetBottomLoader()
-
-    return isSuccess
+          return onSuccess?.(receiptHash)
+        },
+      })
+    }
+    finally {
+      actions.ui.resetBottomLoader()
+    }
   }, [ actions, readOnlyProvider, getBlockExplorerUrl ])
 }
 

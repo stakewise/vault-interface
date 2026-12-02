@@ -10,6 +10,8 @@ type BoostData = Omit<
   'vaultApy' | 'maxMintShares' | 'allocatorMaxBoostApy'
 >
 
+type PositionData = Awaited<ReturnType<StakeWiseSDK['vault']['getPositionData']>>
+
 export interface BalancesState {
   userAPY: number
   stakedAssets: bigint
@@ -26,6 +28,7 @@ export interface BalancesState {
     isDisabled: boolean | null // UI has two view of fetching
   }
   boost: BoostData
+  positionData: PositionData
   isFetching: boolean
 }
 
@@ -55,6 +58,16 @@ export const initialState: BalancesState = {
       version: 2,
       isUpgradeRequired: false,
     },
+  },
+  positionData: {
+    vault: null,
+    stakedAssets: 0n,
+    exitingAssets: 0n,
+    mintedShares: 0n,
+    walletShares: 0n,
+    boostedShares: 0n,
+    boostedAssets: 0n,
+    leverageReward: 0n,
   },
   isFetching: true,
 }

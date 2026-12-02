@@ -1,14 +1,32 @@
 import { useMemo } from 'react'
 import { useConfig } from 'config'
 import { formatEther } from 'ethers'
-import { useFiatValues } from 'hooks'
-import { commonMessages } from 'helpers'
+import { useStore, useFiatValues } from 'hooks'
+import { commonMessages, getters } from 'helpers'
 
 import { TableProps } from 'views/SwapView/common'
+import { swapCtx, vaultHooks, getApyValue } from 'views/SwapView/util'
 
+
+const storeSelector = (store: Store) => ({
+  userApy: store.vault.user.balances.userAPY,
+  stakedAssets: store.vault.user.balances.stakedAssets,
+  boostedShares: store.vault.user.balances.boost.shares,
+})
 
 const useOptions = (gasPrice: bigint) => {
   const { sdk } = useConfig()
+
+  const { boost } = swapCtx.useData()
+  const { userApy, stakedAssets, boostedShares } = useStore(storeSelector)
+
+  const isDustStake = getters.isDustStake({ stakedAssets, boostedShares })
+  const baseApy = isDustStake ? 0 : userApy
+
+  const { newAPY, isFetching: isApyFetching } = vaultHooks.helpers.usePositionPreview({
+    type: 'boost',
+    field: boost.field,
+  })
 
   const { fiatGas } = useFiatValues({
     fiatGas: {
@@ -30,8 +48,15 @@ const useOptions = (gasPrice: bigint) => {
       })
     }
 
+    initialOptions.unshift({
+      ...getApyValue({ currentApy: baseApy, nextApy: newAPY }),
+      text: commonMessages.apy,
+      isFetching: isApyFetching,
+      dataTestId: 'table-apy',
+    })
+
     return initialOptions
-  }, [ fiatGas, gasPrice ])
+  }, [ fiatGas, gasPrice, newAPY, baseApy, isApyFetching ])
 }
 
 

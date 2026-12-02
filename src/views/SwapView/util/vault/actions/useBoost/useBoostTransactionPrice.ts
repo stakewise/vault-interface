@@ -6,16 +6,15 @@ import { useConfig } from 'config'
 
 const storeSelector = (store: Store) => ({
   vaultAddress: store.vault.base.data.vaultAddress,
-  mintedShares: store.vault.user.balances.mintToken.mintedShares,
 })
 
-const useBoostTransactionPrice = () => {
+const useBoostTransactionPrice = (maxBoostShares: bigint) => {
   const { signSDK, address, isReadOnlyMode } = useConfig()
-  const { vaultAddress, mintedShares } = useStore(storeSelector)
+  const { vaultAddress } = useStore(storeSelector)
 
   const [ transactionPrice, setTransactionPrice ] = useState(0n)
 
-  const isSkipFetch = !address || !mintedShares || !vaultAddress || isReadOnlyMode
+  const isSkipFetch = !address || !maxBoostShares || !vaultAddress || isReadOnlyMode
 
   const fetchTransactionPrice = useCallback(async () => {
     if (isSkipFetch) {
@@ -25,7 +24,7 @@ const useBoostTransactionPrice = () => {
     try {
       const referrerAddress = getters.getReferrer()
 
-      const safeAmount = new BigDecimal(mintedShares)
+      const safeAmount = new BigDecimal(maxBoostShares)
         .divide(2)
         .decimals(0)
         .toString()
@@ -42,7 +41,7 @@ const useBoostTransactionPrice = () => {
     catch {
       setTransactionPrice(0n)
     }
-  }, [ signSDK, address, mintedShares, vaultAddress, isSkipFetch ])
+  }, [ signSDK, address, maxBoostShares, vaultAddress, isSkipFetch ])
 
   useAutoFetch({
     action: fetchTransactionPrice,

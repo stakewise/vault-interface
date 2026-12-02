@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback } from 'react'
 import cx from 'classnames'
+import { useActiveBrowserTab } from 'hooks'
 
 import Icon from '../Icon/Icon'
 import Text from '../Text/Text'
@@ -11,16 +12,21 @@ import s from './Notification.module.scss'
 import messages from './messages'
 
 
+const closeTimeout = 6000
+
 const typesOfLogos = {
   error: 'image/error',
   success: 'image/success',
   info: 'image/information',
+  warning: 'image/warning',
 }
 
 const Notification: React.FC<Notifications.NotificationProps> = (props) => {
   const { text, type, closeNotification } = props
 
   const nodeRef = useRef<HTMLDivElement>(null)
+
+  const { isActive } = useActiveBrowserTab()
 
   const isError = type === 'error'
 
@@ -33,12 +39,16 @@ const Notification: React.FC<Notifications.NotificationProps> = (props) => {
   }, [ closeNotification ])
 
   useEffect(() => {
-    const timer = setTimeout(handleClose, 6000)
+    if (!isActive) {
+      return
+    }
+
+    const timer = setTimeout(handleClose, closeTimeout)
 
     return () => {
       clearTimeout(timer)
     }
-  }, [ handleClose ])
+  }, [ isActive, handleClose ])
 
   useEffect(() => {
     if (nodeRef.current && isError) {

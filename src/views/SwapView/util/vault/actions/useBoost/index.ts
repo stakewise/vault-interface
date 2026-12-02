@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import { useStore } from 'hooks'
+import { envFlags } from 'helpers'
 import { openGuideModal } from 'layouts/modals/GuideModal/GuideModal'
 
 import vaultHooks from '../../index'
@@ -37,12 +38,14 @@ const useBoost = (values: Input) => {
   const sharesDiff = mintedShares - boostedShares
   const vaultBalance = sharesDiff > 0n ? sharesDiff : 0n
 
-  const maxBoostShares = vaultBalance > walletMintedShares
+  const vaultMaxBoostShares = vaultBalance > walletMintedShares
     ? walletMintedShares
     : vaultBalance
 
+  const maxBoostShares = envFlags.isBoostFromWalletEnabled ? walletMintedShares : vaultMaxBoostShares
+
   const field = useBoostField(maxBoostShares)
-  const transactionPrice = useBoostTransactionPrice()
+  const transactionPrice = useBoostTransactionPrice(maxBoostShares)
 
   const { isFetching: isSupplyCapsFetching, checkSupplyCap } = useBoostSupplyCapsCheck()
   const { boostDisabledTooltip, isBoostDisabled } = useBoostDisabled({ field, maxBoostShares, checkSupplyCap })

@@ -1,0 +1,32 @@
+.container {
+  width: 40px;
+  height: 20px;
+  border-radius: 20px;
+  @include basic-transition;
+
+  &.active {
+
+    .handle {
+      left: calc(100% - 20px);
+    }
+  }
+
+  .handle {
+    top: -1px;
+    left: -1px;
+    width: 20px;
+    height: 20px;
+    @include basic-transition;
+  }
+
+  .primaryHandle {
+
+    @include light-theme {
+      background-color: #c7c6cc;
+    }
+
+    @include dark-theme {
+      background-color: #645f6a;
+    }
+  }
+}

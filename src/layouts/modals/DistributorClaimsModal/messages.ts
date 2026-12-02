@@ -5,8 +5,8 @@ export default {
     ru: 'Забрать награды',
     fr: 'Réclamer les récompenses',
     es: 'Reclamar recompensas',
-    pt: 'Reivindicar recompensas',
-    de: 'Prämien einfordern',
+    pt: 'Resgatar recompensas',
+    de: 'Prämien beanspruchen',
     zh: '领取奖励',
   },
   description: {
@@ -20,7 +20,7 @@ export default {
       Réclamez les récompenses supplémentaires que vous avez gagnées en staking dans les Vaults et en utilisant votre mise dans l'écosystème StakeWise
     `,
     es: `
-      Reclame las recompensas adicionales que ha ganado al hacer staking en los Vaults y utilizar su participación en el ecosistema StakeWise
+      Reclama las recompensas adicionales que ganaste haciendo staking en los Vaults y usando tu stake en el ecosistema StakeWise
     `,
     pt: `
       Reivindique as recompensas adicionais que você ganhou fazendo staking nos Vaults e usando sua participação no ecossistema StakeWise
