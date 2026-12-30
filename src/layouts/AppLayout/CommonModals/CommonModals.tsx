@@ -7,7 +7,6 @@ import {
   ConnectWalletModal,
   ExportRewardsModal,
   TransactionsFlowModal,
-  DistributorClaimsModal,
 } from 'layouts/modals'
 
 
@@ -19,7 +18,6 @@ const CommonModals: React.FC = () => (
     <ConnectWalletModal />
     <SwitchAccountModal />
     <TransactionsFlowModal />
-    <DistributorClaimsModal />
   </>
 )
 

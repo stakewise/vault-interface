@@ -2,19 +2,18 @@ import React, { ReactNode } from 'react'
 
 import PopupInfo from '../PopupInfo/PopupInfo'
 
-import Details, { DetailsProps } from './Details/Details'
+import Details from './Details/Details'
 
 
 export type ApyBreakdownProps = {
   className?: string
-  data?: DetailsProps['data']
   withText?: boolean
   maxBoostApy: number
   children: ReactNode
 }
 
 const ApyBreakdown: React.FC<ApyBreakdownProps> = (props) => {
-  const { className, children, data, withText, maxBoostApy } = props
+  const { className, children, withText, maxBoostApy } = props
 
   return (
     <PopupInfo
@@ -22,7 +21,6 @@ const ApyBreakdown: React.FC<ApyBreakdownProps> = (props) => {
       headNode={children}
     >
       <Details
-        data={data || []}
         withText={withText}
         maxBoostApy={maxBoostApy}
       />
