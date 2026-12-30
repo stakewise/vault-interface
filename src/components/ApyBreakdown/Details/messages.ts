@@ -8,13 +8,4 @@ export default {
     de: 'Durch das Minten und Boosten der maximalen Menge von {mintToken} erhöhen Sie Ihren APY auf {percent}.',
     zh: '通过铸造并 Boost 最大数量的 {mintToken}，您的 APY 将提高到 {percent}。',
   },
-  endTime: {
-    en: 'Duration: {time}',
-    ru: 'Длительность: {time}',
-    fr: 'Durée\u00a0: {time}',
-    es: 'Duración: {time}',
-    pt: 'Duração: {time}',
-    de: 'Dauer: {time}',
-    zh: '时长：{time}',
-  },
 }

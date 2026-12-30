@@ -1,6 +1,5 @@
 export default {
   swapTokenBalances: 'swapTokenBalances',
-  distributorClaims: 'distributorClaims',
   vaultUserRewards: 'vaultUserRewards',
   vaultUnboostQueue: 'vaultUnboostQueue',
   vaultUnstakeQueue: 'vaultUnstakeQueue',
